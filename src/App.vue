@@ -50,9 +50,12 @@
 
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useUserStore } from './stores/user'
+import { showToast } from './utils'
 
 const userStore = useUserStore()
+const router = useRouter()
 const menuOpen = ref(false)
 const toast = ref('')
 let timer = null
@@ -63,9 +66,20 @@ function onToast(event) {
   timer = setTimeout(() => { toast.value = '' }, 2400)
 }
 
-onMounted(() => window.addEventListener('app-toast', onToast))
+function onAuthExpired() {
+  userStore.setToken('')
+  userStore.user = null
+  showToast('登录已失效，请重新登录')
+  if (router.currentRoute.value.name !== 'login') router.push('/login')
+}
+
+onMounted(() => {
+  window.addEventListener('app-toast', onToast)
+  window.addEventListener('auth-expired', onAuthExpired)
+})
 onUnmounted(() => {
   window.removeEventListener('app-toast', onToast)
+  window.removeEventListener('auth-expired', onAuthExpired)
   clearTimeout(timer)
 })
 </script>

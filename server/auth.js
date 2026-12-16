@@ -1,6 +1,7 @@
 import jwt from 'jsonwebtoken'
 
-const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me'
+// 课程演示项目：固定密钥，避免部署环境重启或多实例时密钥变化导致登录态失效
+const JWT_SECRET = 'hhs-style-buddy-course-demo-secret-2026'
 
 export function signToken(user) {
   return jwt.sign(
