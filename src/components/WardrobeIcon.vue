@@ -1,6 +1,8 @@
 <template>
-  <svg :width="size" :height="size" viewBox="0 0 100 100" role="img" :aria-label="label">
-    <g :fill="color" stroke="rgba(0,0,0,0.16)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+  <div class="wardrobe-visual" :style="{ width: size + 'px', height: size + 'px' }">
+    <img v-if="imageSrc" :src="imageSrc" :alt="label" class="wardrobe-photo" loading="lazy" />
+    <svg v-else :width="size" :height="size" viewBox="0 0 100 100" role="img" :aria-label="label">
+      <g :fill="color" stroke="rgba(0,0,0,0.16)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
       <!-- 上衣 -->
       <template v-if="art === 'top-tee'">
         <path d="M33 18 L42 13 Q50 23 58 13 L67 18 L82 30 L73 41 L68 35 L68 84 L32 84 L32 35 L27 41 L18 30 Z" />
@@ -133,15 +135,45 @@
       <template v-else>
         <circle cx="50" cy="50" r="30" />
       </template>
-    </g>
-  </svg>
+      </g>
+    </svg>
+  </div>
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+const props = defineProps({
   art: { type: String, default: 'top-tee' },
   color: { type: String, default: '#d9c3a5' },
   size: { type: Number, default: 72 },
-  label: { type: String, default: '单品图' }
+  label: { type: String, default: '单品图' },
+  imageId: { type: [Number, String], default: 0 }
+})
+
+// 优先使用自由图库的实物图；没有对应图片时回退到矢量图
+const imageSrc = computed(() => {
+  if (!props.imageId) return ''
+  const ext = Number(props.imageId) === 2 ? 'png' : 'jpg'
+  return `/images/wardrobe/${props.imageId}.${ext}`
 })
 </script>
+
+<style scoped>
+.wardrobe-visual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f2ea;
+  flex: none;
+}
+
+.wardrobe-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+</style>

@@ -40,7 +40,7 @@
             :class="{ picked: selected[activeKind]?.id === item.id }"
             @click="pick(item)"
           >
-            <WardrobeIcon :art="item.art" :color="item.color_hex" :size="64" :label="item.name" />
+            <WardrobeIcon :art="item.art" :color="item.color_hex" :size="64" :label="item.name" :image-id="item.id" />
             <strong>{{ item.name }}</strong>
             <span class="chip">{{ item.color_name }}</span>
             <span class="price">¥{{ item.price }}</span>
@@ -56,7 +56,7 @@
           <div class="preview-board">
             <div v-for="k in kinds" :key="k.key" class="preview-slot" :class="'slot-' + k.key">
               <template v-if="selected[k.key]">
-                <WardrobeIcon :art="selected[k.key].art" :color="selected[k.key].color_hex" :size="76" :label="selected[k.key].name" />
+                <WardrobeIcon :art="selected[k.key].art" :color="selected[k.key].color_hex" :size="76" :label="selected[k.key].name" :image-id="selected[k.key].id" />
                 <span class="slot-label">{{ selected[k.key].name }}</span>
               </template>
               <template v-else>
@@ -132,6 +132,7 @@
               :color="outfit[k.colorField]"
               :size="46"
               :label="outfit[k.nameField]"
+              :image-id="outfit[k.field]"
             />
           </template>
         </div>
