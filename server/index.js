@@ -51,6 +51,10 @@ const outfitKinds = [
 ]
 
 const text = (value, max = 1000) => String(value ?? '').trim().slice(0, max)
+const hexColor = (value) => {
+  const s = text(value, 20)
+  return /^#?[0-9a-fA-F]{6}$/.test(s.replace('#', '')) ? `#${s.replace('#', '').toLowerCase()}` : ''
+}
 const number = (value, fallback = 0) => {
   const n = Number(value)
   return Number.isFinite(n) ? n : fallback
@@ -86,6 +90,8 @@ function itemInput(body, partial = false) {
   }
   if (!partial || body.price_min !== undefined) data.price_min = Math.max(0, number(body.price_min, 0))
   if (!partial || body.price_max !== undefined) data.price_max = Math.max(data.price_min || 0, number(body.price_max, 0))
+  if (!partial || body.color_name !== undefined) data.color_name = text(body.color_name, 20)
+  if (!partial || body.color_hex !== undefined) data.color_hex = hexColor(body.color_hex)
   return data
 }
 
@@ -317,8 +323,8 @@ app.post('/api/items', authRequired, (req, res) => {
   // 按用户要求：投稿后直接发布，不走人工审核
   const status = 'approved'
   const info = db.prepare(`
-    INSERT INTO items (name, category, price_min, price_max, scene, season, reason, avoid, submitted_by, status)
-    VALUES (@name, @category, @price_min, @price_max, @scene, @season, @reason, @avoid, @submitted_by, @status)
+    INSERT INTO items (name, category, price_min, price_max, scene, season, reason, avoid, color_hex, color_name, submitted_by, status)
+    VALUES (@name, @category, @price_min, @price_max, @scene, @season, @reason, @avoid, @color_hex, @color_name, @submitted_by, @status)
   `).run({ ...data, submitted_by: req.user.id, status })
   res.status(201).json({ id: Number(info.lastInsertRowid), status, message: '发布成功' })
 })

@@ -29,6 +29,18 @@
         <div class="field"><label>最高价</label><input v-model.number="form.price_max" type="number" class="input" min="0" /></div>
         <div class="field"><label>场景</label><select v-model="form.scene" class="select"><option v-for="s in scenes" :key="s" :value="s">{{ s }}</option></select></div>
         <div class="field"><label>季节</label><select v-model="form.season" class="select"><option v-for="s in seasons" :key="s" :value="s">{{ s }}</option></select></div>
+        <div class="field"><label>色号名（口红/底妆建议填）</label><input v-model="form.color_name" class="input" placeholder="如：豆沙红棕" maxlength="20" /></div>
+        <div class="field color-field"><label>颜色</label>
+          <div class="color-row">
+            <input v-model="form.color_hex" type="color" class="color-picker" />
+            <input v-model="form.color_hex" class="input" placeholder="#9c5646" maxlength="7" />
+          </div>
+        </div>
+      </div>
+      <div class="preset-colors">
+        <span class="preset-label">常用黄黑皮友好色号：</span>
+        <button v-for="c in presetColors" :key="c.hex" type="button" class="preset-dot"
+          :style="{ background: c.hex }" :title="c.name" @click="pickColor(c)"></button>
       </div>
       <div class="field"><label>适合黄黑皮的理由</label><textarea v-model="form.reason" class="textarea" required></textarea></div>
       <div class="field"><label>避雷点</label><textarea v-model="form.avoid" class="textarea" required></textarea></div>
@@ -71,8 +83,19 @@ const showForm = ref(false)
 const filters = reactive({ q: '', category: '', scene: '', budget: 0 })
 const form = reactive({
   name: '', category: '穿搭', price_min: 0, price_max: 100,
-  scene: '日常', season: '四季', reason: '', avoid: ''
+  scene: '日常', season: '四季', reason: '', avoid: '',
+  color_name: '', color_hex: '#9c5646'
 })
+
+const presetColors = [
+  { name: '豆沙红棕', hex: '#9c5646' },
+  { name: '砖红', hex: '#a8412f' },
+  { name: '枫叶红棕', hex: '#8f3b2b' },
+  { name: '烂番茄', hex: '#c3452e' },
+  { name: '玫瑰豆沙', hex: '#a8615e' },
+  { name: '奶茶棕', hex: '#b98a6b' }
+]
+function pickColor(c) { form.color_hex = c.hex; form.color_name = c.name }
 
 async function load() {
   loading.value = true
@@ -96,7 +119,7 @@ async function submitItem() {
     await api.post('/items', form)
     showToast('发布成功！已经出现在好物清单里啦')
     showForm.value = false
-    Object.assign(form, { name: '', reason: '', avoid: '' })
+    Object.assign(form, { name: '', reason: '', avoid: '', color_name: '', color_hex: '#9c5646' })
     await load()
   } catch (error) {
     showToast(errMessage(error))
@@ -108,5 +131,11 @@ onMounted(load)
 
 <style scoped>
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+.color-row { display: flex; align-items: center; gap: 8px; }
+.color-picker { width: 42px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: none; cursor: pointer; }
+.preset-colors { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+.preset-label { color: var(--muted); font-size: 13px; }
+.preset-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; transition: transform 0.15s; }
+.preset-dot:hover { transform: scale(1.15); }
 @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
 </style>
