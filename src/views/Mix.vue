@@ -2,7 +2,7 @@
   <div class="container">
     <div class="page-head">
       <h1>自由搭配一日穿搭</h1>
-      <p>从衣橱里挑上衣、下装、外套、鞋、配饰、包和耳机，实时拼出整套。图片为原创开源 SVG，免费可商用，可按颜色动态换色。</p>
+      <p>从衣橱里挑上衣、下装、外套、鞋、配饰、包和耳机，实时拼出整套，自动算预算和黄黑皮友好度。</p>
     </div>
 
     <div class="card filters" style="justify-content: space-between;">
@@ -139,7 +139,7 @@
 
         <p v-if="outfit.note" class="feed-note">{{ outfit.note }}</p>
         <div class="card-foot">
-          <span>@{{ outfit.author_name }} · 👍 {{ outfit.likes }}</span>
+          <span>@{{ outfit.author_name }} · 赞 {{ outfit.likes }}</span>
           <span>{{ outfit.created_at }}</span>
         </div>
         <div class="form-actions" style="margin-top: 10px;">
@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    <div v-else class="card empty"><span class="big">🧥</span>还没有搭配，来当第一个吧。</div>
+    <div v-else class="card empty">还没有搭配，来当第一个吧。</div>
   </div>
 </template>
 
@@ -321,19 +321,19 @@ onMounted(async () => {
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
 .wardrobe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .wardrobe-item {
-  border: 1px solid var(--line); background: #fffdf9; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); border-radius: 11px;
   padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
   transition: 0.18s; text-align: center;
 }
-.wardrobe-item:hover { transform: translateY(-2px); border-color: var(--accent); }
-.wardrobe-item.picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(180,83,9,0.12); }
+.wardrobe-item:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow); }
+.wardrobe-item.picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 .wardrobe-item strong { font-size: 12px; line-height: 1.3; }
 .wardrobe-item .chip { font-size: 11px; padding: 1px 7px; }
 .wardrobe-item .price { color: var(--accent-dark); font-weight: 800; font-size: 13px; }
 .preview-board {
-  position: relative; height: 330px; border-radius: 16px; overflow: hidden;
-  background: radial-gradient(circle at 50% 30%, #fffaf0, #f6e7d0);
-  border: 1px dashed #e3c69b;
+  position: relative; height: 330px; border-radius: 12px; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #fffdf8, #f1e8da);
+  border: 1px dashed var(--line-strong);
 }
 .preview-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .slot-top { top: 8px; left: 8px; width: 34%; }
@@ -344,18 +344,18 @@ onMounted(async () => {
 .slot-bag { bottom: 12px; left: 43%; width: 26%; }
 .slot-audio { bottom: 12px; right: 12px; width: 26%; }
 .slot-label { font-size: 10px; color: var(--muted); max-width: 100px; text-align: center; line-height: 1.2; }
-.slot-empty { width: 100%; height: 76px; display: grid; place-items: center; border: 1px dashed #d9c0a0; border-radius: 12px; color: #b49a79; font-size: 12px; background: rgba(255,255,255,0.45); }
+.slot-empty { width: 100%; height: 76px; display: grid; place-items: center; border: 1px dashed var(--line-strong); border-radius: 10px; color: var(--muted); font-size: 12px; background: rgba(255,253,249,0.55); }
 .analysis { margin-top: 14px; }
 .analysis-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
 .analysis-row strong { color: var(--accent-dark); font-size: 17px; }
 .analysis-row strong.good { color: var(--green); }
 .analysis-row strong.warn { color: var(--red); }
-.friendly-bar { height: 8px; background: #efe3d2; border-radius: 999px; overflow: hidden; }
-.friendly-bar span { display: block; height: 100%; background: linear-gradient(90deg, #e5b04b, #2f6f4f); border-radius: 999px; transition: width 0.3s; }
+.friendly-bar { height: 6px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+.friendly-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--sage)); border-radius: 999px; transition: width 0.3s; }
 .reason-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
 .checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 12px; }
 .feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: #fffaf0; border-radius: 12px; min-height: 70px; align-items: center; }
+.feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 70px; align-items: center; }
 .feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
 @media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -5,11 +5,15 @@
       :class="'visual-' + visualKind"
       :style="visualStyle"
     >
-      <span class="visual-cat">{{ categoryIcon }}</span>
-      <span v-if="swatch" class="swatch-chip">
-        <i class="swatch-dot" :style="{ background: swatch }"></i>
-        {{ item.color_name || '色号' }}
-      </span>
+      <div class="visual-head">
+        <span class="visual-cat">{{ item.category }}</span>
+        <span v-if="swatch" class="visual-hex">{{ swatch.toUpperCase() }}</span>
+      </div>
+      <div class="visual-stage">
+        <span v-if="swatch" class="swatch-disc" :style="{ background: swatch }"></span>
+        <span v-if="swatch" class="swatch-name">{{ item.color_name || '参考色' }}</span>
+        <span v-else class="visual-word">{{ item.category }}</span>
+      </div>
     </div>
     <div class="card-body">
       <div class="chips">
@@ -34,88 +38,127 @@ import { priceLabel } from '../utils'
 
 const props = defineProps({ item: { type: Object, required: true } })
 
-const isLip = computed(() => props.item.category === '口红')
-const isBase = computed(() => props.item.category === '底妆')
 const swatch = computed(() => props.item.color_hex || '')
 
 const visualKind = computed(() => {
-  if (isLip.value) return 'lip'
-  if (isBase.value) return 'base'
+  if (props.item.category === '口红') return 'lip'
+  if (props.item.category === '底妆') return 'base'
   return 'other'
 })
 
-const categoryIcon = computed(() => ({
-  '穿搭': '👕', '底妆': '🧴', '口红': '💄', '配饰': '💍', '耳机': '🎧'
-}[props.item.category] || '🛍️'))
-
 const visualStyle = computed(() => {
   const hex = swatch.value
-  if (hex) {
-    // 膏体/单品色做柔和渐变背景，深色文字改白色保证可读
+  if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
     return {
-      background: `linear-gradient(135deg, ${hex} 0%, ${hex}cc 55%, ${hex}88 100%)`,
-      color: isDark(hex) ? '#fff' : '#3b2b1a'
+      background: `linear-gradient(165deg, ${hex}30 0%, ${hex}14 52%, #f8f3ea 100%)`
     }
   }
   return {}
 })
-
-function isDark(hex) {
-  const h = hex.replace('#', '')
-  if (h.length !== 6) return false
-  const r = parseInt(h.slice(0, 2), 16)
-  const g = parseInt(h.slice(2, 4), 16)
-  const b = parseInt(h.slice(4, 6), 16)
-  return (r * 299 + g * 587 + b * 114) / 1000 < 150
-}
 </script>
 
 <style scoped>
 .item-visual {
-  height: 128px;
-  padding: 14px 16px;
+  height: 132px;
+  padding: 13px 16px 15px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   position: relative;
-  background: linear-gradient(135deg, #e8d3a9, #c19a6b);
+  background: linear-gradient(165deg, #f1e9dc 0%, #f8f3ea 100%);
+  border-bottom: 1px solid var(--line);
 }
-.item-visual.visual-lip::after {
-  /* 膏体高光，模拟口红试色质感 */
+
+.visual-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visual-cat {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--ink-soft);
+  opacity: 0.75;
+}
+
+.visual-hex {
+  font-family: var(--serif);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.visual-stage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.swatch-disc {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 -7px 12px rgba(0, 0, 0, 0.16),
+    inset 0 4px 8px rgba(255, 255, 255, 0.32),
+    0 5px 12px -5px rgba(36, 28, 22, 0.45);
+}
+
+.swatch-disc::after {
   content: '';
   position: absolute;
-  right: 26px;
-  top: 18px;
-  width: 66px;
-  height: 92px;
-  border-radius: 34px 34px 8px 8px;
-  background: linear-gradient(160deg, rgba(255,255,255,0.4), rgba(255,255,255,0) 60%);
-  box-shadow: inset 0 -10px 22px rgba(0,0,0,0.12);
-  transform: rotate(8deg);
-  pointer-events: none;
-}
-.item-visual > * { position: relative; z-index: 1; }
-.visual-cat { font-size: 30px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.15)); }
-.swatch-chip {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255,255,255,0.82);
-  color: #3b2b1a;
-  font-size: 12px;
-  font-weight: 700;
-}
-.swatch-dot {
-  width: 12px;
-  height: 12px;
+  left: 22%;
+  top: 16%;
+  width: 28%;
+  height: 17%;
   border-radius: 50%;
-  border: 1px solid rgba(0,0,0,0.15);
-  display: inline-block;
+  background: rgba(255, 255, 255, 0.5);
+  transform: rotate(-24deg);
 }
-.reason { color: var(--ink); font-size: 14px; margin: 0 0 8px; }
-.avoid { color: var(--muted); font-size: 12px; margin: 0 0 14px; }
-.price { color: var(--accent-dark); font-size: 16px; }
+
+.swatch-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.visual-word {
+  font-family: var(--serif);
+  font-size: 24px;
+  letter-spacing: 0.12em;
+  color: rgba(74, 60, 49, 0.42);
+}
+
+.card-body { padding: 16px 18px 18px; }
+
+.reason {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+
+.avoid {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0 0 14px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.price {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 17px;
+  color: var(--ink);
+  white-space: nowrap;
+}
 </style>

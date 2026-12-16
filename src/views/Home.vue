@@ -1,10 +1,10 @@
 <template>
   <div class="container">
     <section class="hero">
-      <div class="hero-content">
-        <span class="badge">🎨 黄黑皮友好 · 学生党预算</span>
-        <h1>穿对颜色，<br />比“变白”更靠谱</h1>
-        <p>
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rule"></span>ISSUE 01 · 黄黑皮学生党特辑</p>
+        <h1>穿对颜色，<br /><em>比“变白”更靠谱</em></h1>
+        <p class="lead">
           不追高价、不制造焦虑。按上课、日常、出游、约会找得到能直接照着穿的方案，
           衣橱、底妆、口红、配饰和耳机都给你配齐，预算优先压在百元内。
         </p>
@@ -13,14 +13,34 @@
           <RouterLink class="btn btn-ghost" to="/looks">找现成方案</RouterLink>
           <RouterLink class="btn btn-ghost" to="/items">逛平价好物</RouterLink>
         </div>
+        <div class="hero-meta">
+          <span><strong>{{ stats.looks || '—' }}</strong> 套公开搭配</span>
+          <span><strong>{{ stats.items || '—' }}</strong> 件平价好物</span>
+          <span><strong>4</strong> 个生活场景</span>
+        </div>
+      </div>
+
+      <div class="hero-collage" aria-hidden="true">
+        <figure class="shot shot-main">
+          <img src="/images/wardrobe/16.jpg" alt="驼色呢子大衣" />
+        </figure>
+        <figure class="shot shot-a">
+          <img src="/images/wardrobe/1.jpg" alt="燕麦色圆领针织衫" />
+        </figure>
+        <figure class="shot shot-b">
+          <img src="/images/wardrobe/8.jpg" alt="砖红宽松衬衫" />
+        </figure>
+        <div class="swatch-card">
+          <span class="swatch-label">今日配色 · LOOK</span>
+          <div class="swatch-dots">
+            <i style="background: #d9c3a5"></i>
+            <i style="background: #c19a6b"></i>
+            <i style="background: #b85b45"></i>
+            <i style="background: #2f4a66"></i>
+          </div>
+        </div>
       </div>
     </section>
-
-    <div class="stat-row">
-      <div class="card stat-card"><strong>{{ stats.looks || '—' }}</strong><span>套公开搭配</span></div>
-      <div class="card stat-card"><strong>{{ stats.items || '—' }}</strong><span>件平价好物</span></div>
-      <div class="card stat-card"><strong>4</strong><span>个生活场景</span></div>
-    </div>
 
     <div class="section-title">
       <h2>今天是什么场景？</h2>
@@ -28,18 +48,26 @@
     </div>
     <div class="scene-grid">
       <RouterLink v-for="scene in scenes" :key="scene.key" class="card scene-tile" :to="`/looks?scene=${scene.key}`">
-        <span class="emoji">{{ scene.emoji }}</span>
+        <div class="scene-top">
+          <span class="scene-no">{{ scene.no }}</span>
+          <span class="scene-en">{{ scene.en }}</span>
+        </div>
         <strong>{{ scene.key }}</strong>
         <small>{{ scene.desc }}</small>
+        <span class="scene-arrow">→</span>
       </RouterLink>
     </div>
 
-    <RouterLink to="/mix" class="card panel" style="display: block; margin-top: 18px; background: linear-gradient(135deg, #fffaf0, #f6e7d0);">
-      <h2 style="margin: 0 0 6px;">🧥 想自己动手配一套？</h2>
-      <p style="margin: 0; color: var(--muted);">
-        打开「自由搭配」，从 30+ 件开源 SVG 单品里挑上衣、下装、外套、鞋、配饰、包和耳机，实时看预算、配色友好度和避雷提醒，还能存进搭配广场。
-      </p>
-      <span style="display: inline-block; margin-top: 10px; color: var(--accent-dark); font-weight: 800;">去试试 →</span>
+    <RouterLink to="/mix" class="mix-banner">
+      <div class="mix-copy">
+        <span class="mix-kicker">MIX &amp; MATCH</span>
+        <h2>想自己动手配一套？</h2>
+        <p>
+          打开「自由搭配」，从 30+ 件单品里挑上衣、下装、外套、鞋、配饰、包和耳机，
+          实时看预算、配色友好度和避雷提醒，还能存进搭配广场。
+        </p>
+      </div>
+      <span class="mix-go">开始搭配 <i>→</i></span>
     </RouterLink>
 
     <div class="section-title">
@@ -55,22 +83,22 @@
       <h2>选色小抄</h2>
       <span>简单好记</span>
     </div>
-    <div class="grid">
-      <div class="card panel">
-        <h2>✅ 优先选</h2>
+    <div class="notes-grid">
+      <div class="card panel note-card">
+        <span class="note-kicker" style="--dot: var(--sage)">01 · 优先选</span>
         <p>燕麦、焦糖、墨绿、酒红、深蓝、驼色这类低饱和暖色，和黄黑皮的底色更合拍，显干净也显气色。</p>
       </div>
-      <div class="card panel">
-        <h2>⚠️ 谨慎选</h2>
+      <div class="card panel note-card">
+        <span class="note-kicker" style="--dot: var(--accent)">02 · 谨慎选</span>
         <p>荧光绿、柠檬黄、冷灰蓝、灰粉色容易和黄调打架。不是不能穿，是更挑版型和妆容，学生党可以先绕开。</p>
       </div>
-      <div class="card panel">
-        <h2>💡 小技巧</h2>
+      <div class="card panel note-card">
+        <span class="note-kicker" style="--dot: var(--gold)">03 · 小技巧</span>
         <p>用耳钉、项链、包这些小物调整整身重心。预算有限时，先把基础款版型选对，比堆数量更划算。</p>
       </div>
     </div>
 
-    <p class="note" style="margin-top: 22px;">
+    <p class="note" style="margin-top: 26px;">
       温柔提醒：这里不承诺“变白”，也不推刺激性功效产品。底妆和口红每个人肤质不同，上妆效果存在差异，建议先试小样、做局部测试。
     </p>
   </div>
@@ -82,10 +110,10 @@ import api from '../api'
 import LookCard from '../components/LookCard.vue'
 
 const scenes = [
-  { key: '上课', emoji: '📚', desc: '早八也能精神' },
-  { key: '日常', emoji: '🍚', desc: '舒服又耐看' },
-  { key: '出游', emoji: '🌿', desc: '拍照干净上镜' },
-  { key: '约会', emoji: '💌', desc: '低调有重点' }
+  { key: '上课', en: 'CLASS', no: '01', desc: '早八也能精神' },
+  { key: '日常', en: 'DAILY', no: '02', desc: '舒服又耐看' },
+  { key: '出游', en: 'OUTING', no: '03', desc: '拍照干净上镜' },
+  { key: '约会', en: 'DATE', no: '04', desc: '低调有重点' }
 ]
 
 const stats = ref({})
@@ -105,3 +133,243 @@ onMounted(async () => {
   }
 })
 </script>
+
+<style scoped>
+.hero {
+  display: grid;
+  grid-template-columns: 1.04fr 0.96fr;
+  align-items: center;
+  gap: 44px;
+  padding: 18px 0 46px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--accent-dark);
+}
+
+.eyebrow .rule {
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.hero h1 {
+  margin: 20px 0 18px;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.lead {
+  margin: 0 0 26px;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-actions .btn { padding: 11px 20px; }
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  margin-top: 30px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12.5px;
+  letter-spacing: 0.03em;
+}
+
+.hero-meta strong {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--ink);
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* ---------- 右侧单品拼贴 ---------- */
+.hero-collage {
+  position: relative;
+  height: 432px;
+}
+
+.shot {
+  position: absolute;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--paper-2);
+  border: 6px solid #fffdf8;
+  box-shadow: 0 22px 44px -22px rgba(36, 28, 22, 0.55);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shot-main { width: 62%; height: 74%; right: 2%; top: 3%; transform: rotate(1.5deg); }
+.shot-a { width: 39%; height: 42%; left: 0; top: 13%; transform: rotate(-3deg); }
+.shot-b { width: 41%; height: 39%; left: 11%; bottom: 1%; transform: rotate(2deg); }
+
+.swatch-card {
+  position: absolute;
+  right: 0;
+  bottom: 3%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  box-shadow: 0 16px 32px -18px rgba(36, 28, 22, 0.5);
+}
+
+.swatch-label {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+.swatch-dots { display: flex; gap: 6px; }
+
+.swatch-dots i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(36, 28, 22, 0.1);
+}
+
+/* ---------- 自由搭配横幅 ---------- */
+.mix-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-top: 22px;
+  padding: 30px 34px;
+  border-radius: 16px;
+  background:
+    radial-gradient(420px 200px at 92% 0%, rgba(168, 85, 58, 0.35), transparent 70%),
+    var(--ink);
+  color: #f5ede2;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.mix-banner:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 44px -26px rgba(20, 14, 10, 0.7);
+}
+
+.mix-kicker {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: #d2a98c;
+}
+
+.mix-copy h2 {
+  margin: 8px 0 8px;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.mix-copy p {
+  margin: 0;
+  max-width: 620px;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #c8b8a6;
+}
+
+.mix-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 11px 20px;
+  border: 1px solid rgba(245, 237, 226, 0.32);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mix-go i { font-style: normal; transition: transform 0.2s; }
+.mix-banner:hover .mix-go { background: #f5ede2; color: var(--ink); }
+.mix-banner:hover .mix-go i { transform: translateX(3px); }
+
+/* ---------- 选色小抄 ---------- */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.note-card { margin-bottom: 0; padding: 20px; }
+
+.note-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.note-kicker::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.note-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; gap: 34px; padding-bottom: 36px; }
+  .hero-collage { height: 360px; max-width: 520px; }
+  .notes-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .hero-collage { height: 300px; }
+  .mix-banner { flex-direction: column; align-items: flex-start; padding: 24px 22px; gap: 18px; }
+  .hero-actions .btn { flex: 1 1 auto; }
+}
+</style>

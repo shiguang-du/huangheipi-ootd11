@@ -26,7 +26,6 @@
       <LookCard v-for="look in list" :key="look.id" :look="look" />
     </div>
     <div v-else class="card empty">
-      <span class="big">🧺</span>
       这个条件下暂时没有方案，换个预算或场景试试。
     </div>
 

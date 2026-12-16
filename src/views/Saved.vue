@@ -10,7 +10,6 @@
       <LookCard v-for="look in list" :key="look.id" :look="look" />
     </div>
     <div v-else class="card empty">
-      <span class="big">🤍</span>
       还没有收藏。去<a href="/looks" style="color: var(--accent-dark); font-weight: 700;">搭配方案</a>挑一套吧。
     </div>
   </div>

@@ -6,7 +6,7 @@
           <span class="brand-mark">暖</span>
           <span class="brand-text">
             黄黑皮学生党
-            <small>平价穿搭 · 美妆 · 好物</small>
+            <small>STYLING NOTES · 平价穿搭美妆</small>
           </span>
         </RouterLink>
 
@@ -39,7 +39,7 @@
     </main>
 
     <footer class="site-footer">
-      只做适合黄黑皮的平价推荐，不制造容貌焦虑。每个人肤质不同，上妆效果存在差异，建议先小范围试用。
+      只做适合黄黑皮的平价推荐，不制造容貌焦虑 · 每个人肤质不同，上妆效果存在差异，建议先小范围试用
     </footer>
 
     <transition name="fade">

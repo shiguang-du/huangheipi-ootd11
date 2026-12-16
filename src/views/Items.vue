@@ -51,7 +51,7 @@
     <div v-else-if="list.length" class="grid">
       <ItemCard v-for="item in list" :key="item.id" :item="item" />
     </div>
-    <div v-else class="card empty"><span class="big">🛍️</span>没有找到，换个分类或价格再试试。</div>
+    <div v-else class="card empty">没有找到，换个分类或价格再试试。</div>
 
     <div class="pagination" v-if="total > pageSize">
       <button class="btn btn-ghost btn-sm" :disabled="page <= 1" @click="go(page - 1)">上一页</button>

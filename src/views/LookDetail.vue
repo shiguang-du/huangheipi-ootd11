@@ -38,7 +38,7 @@
           <h2>为什么适合黄黑皮</h2>
           <p>{{ look.reason }}</p>
           <h2 style="margin-top: 18px;">避雷点</h2>
-          <p class="avoid">⚠️ {{ look.avoid }}</p>
+          <p class="avoid">{{ look.avoid }}</p>
           <div class="card-foot" style="margin-top: 14px;">
             <span>@{{ look.author_name }} 分享</span>
             <span>{{ look.fav_count || 0 }} 人收藏</span>
@@ -47,7 +47,7 @@
 
         <div class="card panel">
           <button class="btn btn-primary" style="width: 100%;" @click="toggleFavorite">
-            {{ favorited ? '❤️ 已收藏，点一下取消' : '🤍 收藏这套' }}
+            {{ favorited ? '已收藏，点一下取消' : '收藏这套' }}
           </button>
         </div>
 

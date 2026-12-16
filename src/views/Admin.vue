@@ -36,7 +36,7 @@
           </div>
         </div>
       </div>
-      <div v-else class="empty"><span class="big">✅</span>还没有投稿内容。</div>
+      <div v-else class="empty">还没有投稿内容。</div>
     </div>
   </div>
 </template>
