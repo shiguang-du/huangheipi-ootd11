@@ -100,7 +100,7 @@ function update(table, id, data, allowed) {
 // ---------- 公共接口 ----------
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, time: new Date().toISOString() })
+  res.json({ ok: true, ver: 'auth-header-v3', time: new Date().toISOString() })
 })
 
 app.get('/api/stats', (req, res) => {

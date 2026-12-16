@@ -7,7 +7,11 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('hhp_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token) {
+    // 用自定义头传 JWT：公网网关会注入并覆盖 Authorization，避免令牌被替换
+    config.headers['X-Auth-Token'] = token
+    config.headers.Authorization = `Bearer ${token}`
+  }
   return config
 })
 

@@ -114,7 +114,9 @@ npm run test:smoke  # 对 http://127.0.0.1:3000 跑接口冒烟测试
 - 前端构建命令：`npm install && npm run build`
 - 启动命令：`node server/index.js`
 - 服务监听：`process.env.PORT || 3000`，绑定 `0.0.0.0`
-- 环境变量：`.env.example` 中给出 `PORT`、`JWT_SECRET`、`NODE_ENV`；部署时注入 `PORT` 和自定义 `JWT_SECRET`
+- 环境变量：`.env.example` 中给出 `PORT`、`JWT_SECRET`、`NODE_ENV`；部署时注入 `PORT`
+- JWT 密钥：`server/auth.js` 使用项目固定密钥（课程演示用途），保证重启/多实例后登录态一致
+- 登录令牌传输：前端把 JWT 放在自定义请求头 `X-Auth-Token`（后端 `authRequired` 优先读取，兼容 `Authorization: Bearer`）。原因是公网发布平台的网关会注入并覆盖 `Authorization` 头，若只用它传令牌会被替换为网关会话令牌，导致所有需要登录的接口返回 401
 - 公网地址：**https://hhs-style-buddy.app.workbuddy.host/?sharecode=64M2RHQD6D**
 
 数据库备份：
