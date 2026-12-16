@@ -9,7 +9,8 @@
           衣橱、底妆、口红、配饰和耳机都给你配齐，预算优先压在百元内。
         </p>
         <div class="hero-actions">
-          <RouterLink class="btn btn-primary" to="/looks">找一套搭配</RouterLink>
+          <RouterLink class="btn btn-primary" to="/mix">自由搭配今日穿搭</RouterLink>
+          <RouterLink class="btn btn-ghost" to="/looks">找现成方案</RouterLink>
           <RouterLink class="btn btn-ghost" to="/items">逛平价好物</RouterLink>
         </div>
       </div>
@@ -32,6 +33,14 @@
         <small>{{ scene.desc }}</small>
       </RouterLink>
     </div>
+
+    <RouterLink to="/mix" class="card panel" style="display: block; margin-top: 18px; background: linear-gradient(135deg, #fffaf0, #f6e7d0);">
+      <h2 style="margin: 0 0 6px;">🧥 想自己动手配一套？</h2>
+      <p style="margin: 0; color: var(--muted);">
+        打开「自由搭配」，从 30+ 件开源 SVG 单品里挑上衣、下装、外套、鞋、配饰、包和耳机，实时看预算、配色友好度和避雷提醒，还能存进搭配广场。
+      </p>
+      <span style="display: inline-block; margin-top: 10px; color: var(--accent-dark); font-weight: 800;">去试试 →</span>
+    </RouterLink>
 
     <div class="section-title">
       <h2>最近更新</h2>

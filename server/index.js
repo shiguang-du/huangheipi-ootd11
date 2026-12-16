@@ -25,6 +25,31 @@ const itemSelect = `
   FROM items i JOIN users u ON u.id = i.submitted_by
 `
 
+const outfitSelect = `
+  SELECT o.*, u.username AS author_name,
+         t.name AS top_name, t.color_hex AS top_color,
+         bt.name AS bottom_name, bt.color_hex AS bottom_color,
+         ow.name AS outer_name, ow.color_hex AS outer_color,
+         sh.name AS shoes_name, sh.color_hex AS shoes_color,
+         ac.name AS accessory_name, ac.color_hex AS accessory_color,
+         bg.name AS bag_name, bg.color_hex AS bag_color,
+         au.name AS audio_name, au.color_hex AS audio_color
+  FROM outfits o JOIN users u ON u.id = o.user_id
+  LEFT JOIN wardrobe_items t ON t.id = o.top_id
+  LEFT JOIN wardrobe_items bt ON bt.id = o.bottom_id
+  LEFT JOIN wardrobe_items ow ON ow.id = o.outer_id
+  LEFT JOIN wardrobe_items sh ON sh.id = o.shoes_id
+  LEFT JOIN wardrobe_items ac ON ac.id = o.accessory_id
+  LEFT JOIN wardrobe_items bg ON bg.id = o.bag_id
+  LEFT JOIN wardrobe_items au ON au.id = o.audio_id
+`
+
+const outfitKinds = [
+  ['top_id', 'top'], ['bottom_id', 'bottom'], ['outer_id', 'outer'],
+  ['shoes_id', 'shoes'], ['accessory_id', 'accessory'],
+  ['bag_id', 'bag'], ['audio_id', 'audio']
+]
+
 const text = (value, max = 1000) => String(value ?? '').trim().slice(0, max)
 const number = (value, fallback = 0) => {
   const n = Number(value)
@@ -81,8 +106,10 @@ app.get('/api/health', (req, res) => {
 app.get('/api/stats', (req, res) => {
   const looks = db.prepare("SELECT COUNT(*) AS c FROM looks WHERE status = 'approved'").get().c
   const items = db.prepare("SELECT COUNT(*) AS c FROM items WHERE status = 'approved'").get().c
+  const wardrobe = db.prepare('SELECT COUNT(*) AS c FROM wardrobe_items').get().c
+  const outfits = db.prepare("SELECT COUNT(*) AS c FROM outfits WHERE is_public = 1").get().c
   const scenes = db.prepare("SELECT scene, COUNT(*) AS c FROM looks WHERE status = 'approved' GROUP BY scene").all()
-  res.json({ looks, items, scenes })
+  res.json({ looks, items, wardrobe, outfits, scenes })
 })
 
 // ---------- 认证 ----------
@@ -340,6 +367,92 @@ app.get('/api/me/overview', authRequired, (req, res) => {
   const items = db.prepare('SELECT COUNT(*) AS c FROM items WHERE submitted_by = ?').get(req.user.id).c
   const comments = db.prepare('SELECT COUNT(*) AS c FROM comments WHERE user_id = ?').get(req.user.id).c
   res.json({ favorites, looks, items, comments })
+})
+
+// ---------- 自由搭配 ----------
+
+app.get('/api/wardrobe', (req, res) => {
+  const category = text(req.query.category, 20)
+  const scene = text(req.query.scene, 20)
+  const season = text(req.query.season, 20)
+  const where = []
+  const params = []
+  if (category) { where.push('category = ?'); params.push(category) }
+  if (scene) { where.push('(scene = ? OR scene = "通用")'); params.push(scene) }
+  if (season) { where.push('(season = ? OR season = "四季" OR season LIKE ?)'); params.push(season, `%${season}%`) }
+  const clause = where.length ? `WHERE ${where.join(' AND ')}` : ''
+  const list = db.prepare(`SELECT * FROM wardrobe_items ${clause} ORDER BY kind, id`).all(...params)
+  res.json({ list })
+})
+
+app.post('/api/outfits', authRequired, (req, res) => {
+  const title = text(req.body.title, 60) || '我的一日搭配'
+  const scene = text(req.body.scene, 20) || '日常'
+  const season = text(req.body.season, 20) || '四季'
+  const note = text(req.body.note, 300)
+  const isPublic = req.body.is_public === false ? 0 : 1
+  const pieces = {}
+
+  for (const [field, kind] of outfitKinds) {
+    const raw = req.body[field]
+    if (raw === undefined || raw === null || raw === '') { pieces[field] = null; continue }
+    const id = number(raw)
+    const row = db.prepare('SELECT id FROM wardrobe_items WHERE id = ? AND kind = ?').get(id, kind)
+    if (!row) return fail(res, `${kind} 单品不存在`)
+    pieces[field] = id
+  }
+  if (!pieces.top_id && !pieces.bottom_id) return fail(res, '至少选一件上衣或下装')
+
+  const info = db.prepare(`
+    INSERT INTO outfits (user_id, title, scene, season, top_id, bottom_id, outer_id, shoes_id, accessory_id, bag_id, audio_id, note, is_public)
+    VALUES (@user_id, @title, @scene, @season, @top_id, @bottom_id, @outer_id, @shoes_id, @accessory_id, @bag_id, @audio_id, @note, @is_public)
+  `).run({ user_id: req.user.id, title, scene, season, ...pieces, note, is_public: isPublic })
+
+  res.status(201).json({
+    id: Number(info.lastInsertRowid),
+    message: isPublic ? '搭配已保存到广场' : '搭配已保存到我的衣橱'
+  })
+})
+
+app.get('/api/outfits', (req, res) => {
+  const { page, pageSize, offset } = pagination(req.query)
+  const scene = text(req.query.scene, 20)
+  const where = ['o.is_public = 1']
+  const params = []
+  if (scene) { where.push('o.scene = ?'); params.push(scene) }
+  const clause = where.join(' AND ')
+  const total = db.prepare(`SELECT COUNT(*) AS c FROM outfits o WHERE ${clause}`).get(...params).c
+  const list = db.prepare(`${outfitSelect} WHERE ${clause} ORDER BY o.id DESC LIMIT ? OFFSET ?`)
+    .all(...params, pageSize, offset)
+  res.json({ list, total, page, pageSize })
+})
+
+app.get('/api/me/outfits', authRequired, (req, res) => {
+  const list = db.prepare(`${outfitSelect} WHERE o.user_id = ? ORDER BY o.id DESC`).all(req.user.id)
+  res.json({ list })
+})
+
+app.get('/api/outfits/:id', (req, res) => {
+  const row = db.prepare(`${outfitSelect} WHERE o.id = ?`).get(number(req.params.id))
+  if (!row) return fail(res, '搭配不存在', 404)
+  const privileged = req.user && (req.user.id === row.user_id || req.user.role === 'admin')
+  if (!row.is_public && !privileged) return fail(res, '搭配不存在', 404)
+  res.json(row)
+})
+
+app.delete('/api/outfits/:id', authRequired, (req, res) => {
+  const row = db.prepare('SELECT * FROM outfits WHERE id = ?').get(number(req.params.id))
+  if (!row) return fail(res, '搭配不存在', 404)
+  if (req.user.role !== 'admin' && row.user_id !== req.user.id) return fail(res, '只能删除自己的搭配', 403)
+  db.prepare('DELETE FROM outfits WHERE id = ?').run(row.id)
+  res.json({ message: '已删除' })
+})
+
+app.post('/api/outfits/:id/like', authRequired, (req, res) => {
+  const info = db.prepare('UPDATE outfits SET likes = likes + 1 WHERE id = ? AND is_public = 1')
+    .run(number(req.params.id))
+  if (!info.changes) return fail(res, '搭配不存在', 404)
+  res.json({ message: '点赞成功' })
 })
 
 // ---------- 管理员 ----------

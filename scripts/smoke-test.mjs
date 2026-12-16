@@ -111,5 +111,35 @@ await request(`/api/admin/items/${createdItem.id}/status`, {
 const itemDetail = await request(`/api/items/${createdItem.id}`)
 assert(itemDetail.status === 'approved', '好物审核通过')
 
+const wardrobe = await request('/api/wardrobe?category=上衣')
+assert(wardrobe.list.length >= 5, '衣橱单品列表')
+
+const bottoms = await request('/api/wardrobe?category=下装')
+assert(bottoms.list.length >= 4, '衣橱下装列表')
+
+const createdOutfit = await request('/api/outfits', {
+  method: 'POST',
+  token: login.token,
+  body: {
+    title: '测试搭配｜上课暖色通勤',
+    scene: '上课', season: '春秋', note: '早八也能精神', is_public: true,
+    top_id: wardrobe.list[0].id, bottom_id: bottoms.list[0].id
+  }
+})
+assert(createdOutfit.id > 0, '保存自由搭配')
+
+const outfitFeed = await request('/api/outfits')
+assert(outfitFeed.list.some((item) => item.id === createdOutfit.id), '搭配广场展示')
+
+const outfitDetail = await request(`/api/outfits/${createdOutfit.id}`)
+assert(outfitDetail.top_name && outfitDetail.bottom_color, '搭配详情关联单品')
+
+await request(`/api/outfits/${createdOutfit.id}/like`, { method: 'POST', token: login.token })
+
+const myOutfits = await request('/api/me/outfits', { token: login.token })
+assert(myOutfits.list.some((item) => item.id === createdOutfit.id), '我的搭配列表')
+
+await request(`/api/outfits/${createdOutfit.id}`, { method: 'DELETE', token: login.token })
+
 console.log('SMOKE TEST PASSED')
 console.log(JSON.stringify({ student, looks: stats.looks, items: stats.items }, null, 2))

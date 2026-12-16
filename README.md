@@ -13,10 +13,13 @@ Vue3 + Express + SQLite 全栈项目，面向学生群体的黄黑皮友好平�
 
 1. 游客：浏览搭配方案、平价好物，按场景 / 季节 / 预算 / 关键词筛选，查看详情与留言。
 2. 普通用户：注册登录、收藏方案、发表评论、投稿搭配与好物、管理自己的投稿。
-3. 管理员：查看统计数据、审核投稿（通过 / 不通过）、管理评论。
-4. 数据闭环：用户行为与投稿全部写入 SQLite，通过后端 API 读写，前端不直连数据库。
+3. **自由搭配**：从 30+ 件衣橱单品中分别挑选上衣、下装、外套、鞋履、配饰、包袋、耳机，实时拼出整套穿搭，自动计算预算与黄黑皮友好度，汇总适合理由和避雷提醒；可保存到「我的搭配」或同步到搭配广场，支持套用与点赞。
+4. 管理员：查看统计数据、审核投稿（通过 / 不通过）、管理评论。
+5. 数据闭环：用户行为、投稿与自由搭配全部写入 SQLite，通过后端 API 读写，前端不直连数据库。
 
-页面：首页、搭配方案、方案详情、平价好物、我的收藏、个人中心、管理后台、登录、注册，共 9 个页面，手机与桌面自适应。
+页面：首页、搭配方案、方案详情、平价好物、**自由搭配**、我的收藏、个人中心、管理后台、登录、注册，共 10 个页面，手机与桌面自适应。
+
+> 图片说明：自由搭配使用的单品图是本项目**原创绘制的开源 SVG 矢量图**（`src/components/WardrobeIcon.vue`），免费可商用、不依赖外链图床，并支持按单品颜色动态换色，便于直观演示黄黑皮友好配色。
 
 ## 3. 技术栈与选型理由
 
@@ -39,10 +42,12 @@ Vue3 + Express + SQLite 全栈项目，面向学生群体的黄黑皮友好平�
 - `items`：平价好物表。主键 `id`，外键 `submitted_by -> users.id`，字段含分类、价格区间、场景、理由、避雷、状态。
 - `favorites`：收藏表。联合唯一 `(user_id, look_id)`，外键分别指向用户与方案。
 - `comments`：评论表。外键 `look_id -> looks.id` 对应方案、`user_id -> users.id` 对应用户。
+- `wardrobe_items`：自由搭配衣橱单品表。主键 `id`，字段含分类、颜色名与色值、价格、场景、季节、适合理由、避雷点、SVG 图形标识 `art`、部位标识 `kind`。
+- `outfits`：用户自由搭配表。主键 `id`，外键 `user_id -> users.id`，并有 `top_id`、`bottom_id`、`outer_id`、`shoes_id`、`accessory_id`、`bag_id`、`audio_id` 七个外键指向 `wardrobe_items`，字段含标题、场景、季节、备注、是否公开、点赞数。
 
-索引：`idx_users_username`、`idx_looks_status_scene`、`idx_looks_budget`、`idx_items_category`、`idx_items_status`、`idx_favorites_user`、`idx_favorites_look`、`idx_comments_look`。
+索引：`idx_users_username`、`idx_looks_status_scene`、`idx_looks_budget`、`idx_items_category`、`idx_items_status`、`idx_favorites_user`、`idx_favorites_look`、`idx_comments_look`、`idx_wardrobe_category`、`idx_wardrobe_kind`、`idx_outfits_user`、`idx_outfits_public`。
 
-建表与初始化数据在 `server/db.js` 首次启动时自动执行，已内置 12 套搭配、19 件好物和测试账号。
+建表与初始化数据在 `server/db.js` 首次启动时自动执行，已内置 12 套搭配、19 件好物、30+ 件衣橱单品和测试账号。
 
 ## 5. 接口设计
 
@@ -70,6 +75,13 @@ Vue3 + Express + SQLite 全栈项目，面向学生群体的黄黑皮友好平�
 | GET | `/api/admin/items` | 待审好物 | 管理员 |
 | PATCH | `/api/admin/looks/:id/status` | 审核搭配 | 管理员 |
 | PATCH | `/api/admin/items/:id/status` | 审核好物 | 管理员 |
+| GET | `/api/wardrobe` | 衣橱单品列表（分类/场景/季节筛选） | 公开 |
+| POST | `/api/outfits` | 保存一日自由搭配 | 用户 |
+| GET | `/api/outfits` | 搭配广场（分页/场景筛选） | 公开 |
+| GET | `/api/me/outfits` | 我的搭配 | 用户 |
+| GET | `/api/outfits/:id` | 搭配详情（含关联单品） | 公开/作者/管理员 |
+| POST | `/api/outfits/:id/like` | 搭配点赞 | 用户 |
+| DELETE | `/api/outfits/:id` | 删除搭配 | 作者/管理员 |
 
 ## 6. 本地运行
 
@@ -116,7 +128,7 @@ cp data/app.db data/app.db.bak
 ## 9. 答辩-ready 说明
 
 - **需求**：学生党黄黑皮穿搭美妆信息碎片、高价推荐多、缺少适配理由；本站把颜色、搭配、底妆、口红、配饰、耳机整合成场景化方案。
-- **功能**：浏览/筛选/详情/收藏/评论/投稿/审核完整闭环，含普通用户与管理员两类权限。
+- **功能**：浏览/筛选/详情/收藏/评论/投稿/审核完整闭环；新增自由搭配器，用户可逐件挑选单品拼出整套，系统计算预算、配色友好度并给出理由和避雷，搭配可持久化到广场。含普通用户与管理员两类权限。
 - **设计**：Vue3 组件化页面，Pinia 管理登录态，Axios 统一封装接口；SQLite 五张表支撑用户、内容、互动与审核。
 - **技术栈**：Vue3 + Vite 适合多页面交互；Express 轻量；SQLite 无需独立服务、便于部署与备份；JWT + bcrypt 保证基本安全。
 - **运维**：环境变量管理密钥，API 与静态资源同端口部署，数据库文件可备份恢复，健康检查接口便于排障。

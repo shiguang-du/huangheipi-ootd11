@@ -164,6 +164,41 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
   );
 
+  CREATE TABLE IF NOT EXISTS wardrobe_items (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    category TEXT NOT NULL,
+    color_name TEXT NOT NULL,
+    color_hex TEXT NOT NULL,
+    price INTEGER NOT NULL,
+    scene TEXT NOT NULL,
+    season TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    avoid TEXT NOT NULL,
+    art TEXT NOT NULL DEFAULT 'top-tee',
+    kind TEXT NOT NULL DEFAULT 'top',
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+
+  CREATE TABLE IF NOT EXISTS outfits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    scene TEXT NOT NULL,
+    season TEXT NOT NULL,
+    top_id INTEGER REFERENCES wardrobe_items(id),
+    bottom_id INTEGER REFERENCES wardrobe_items(id),
+    outer_id INTEGER REFERENCES wardrobe_items(id),
+    shoes_id INTEGER REFERENCES wardrobe_items(id),
+    accessory_id INTEGER REFERENCES wardrobe_items(id),
+    bag_id INTEGER REFERENCES wardrobe_items(id),
+    audio_id INTEGER REFERENCES wardrobe_items(id),
+    note TEXT NOT NULL DEFAULT '',
+    is_public INTEGER NOT NULL DEFAULT 1,
+    likes INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+  );
+
   CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
   CREATE INDEX IF NOT EXISTS idx_looks_status_scene ON looks(status, scene);
   CREATE INDEX IF NOT EXISTS idx_looks_budget ON looks(budget);
@@ -172,6 +207,10 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_favorites_user ON favorites(user_id);
   CREATE INDEX IF NOT EXISTS idx_favorites_look ON favorites(look_id);
   CREATE INDEX IF NOT EXISTS idx_comments_look ON comments(look_id);
+  CREATE INDEX IF NOT EXISTS idx_wardrobe_category ON wardrobe_items(category);
+  CREATE INDEX IF NOT EXISTS idx_wardrobe_kind ON wardrobe_items(kind);
+  CREATE INDEX IF NOT EXISTS idx_outfits_user ON outfits(user_id);
+  CREATE INDEX IF NOT EXISTS idx_outfits_public ON outfits(is_public, id);
 `)
 
 const looksSeed = [
@@ -331,6 +370,50 @@ const itemsSeed = [
   ['开放式耳夹耳机', '耳机', 80, 130, '出游', '四季', '不塞耳，走路骑车更留意周围环境。', '嘈杂环境低音量可能听不清。']
 ]
 
+// 自由搭配衣橱：原创 SVG 单品图，art 对应前端 WardrobeIcon 的图形类型
+const wardrobeSeed = [
+  ['燕麦色圆领针织衫', '上衣', '燕麦色', '#d9c3a5', 55, '上课', '春秋', '暖调燕麦比冷灰更衬黄黑皮，基础款百搭。', '别选太薄软塌的料子。', 'top-knit', 'top'],
+  ['墨绿连帽卫衣', '上衣', '墨绿', '#3f5b45', 65, '上课', '春秋', '低饱和墨绿耐看，和暖调皮肤不打架。', '高饱和翠绿要绕开。', 'top-hoodie', 'top'],
+  ['焦糖棕基础 T 恤', '上衣', '焦糖棕', '#b06a3c', 35, '日常', '夏', '暖棕色系和黄黑皮同调，显和谐。', '灰粉、冷紫上衣要谨慎。', 'top-tee', 'top'],
+  ['米白宽松衬衫', '上衣', '米白', '#f2e8d5', 55, '出游', '春秋', '米白比纯白柔和，上镜不反光过度。', '太透记得叠穿吊带。', 'top-shirt', 'top'],
+  ['酒红修身针织', '上衣', '酒红', '#7b3540', 68, '约会', '秋冬', '酒红显气色，和黄黑皮暖调融合度高。', '避开蓝紫调的玫红。', 'top-knit', 'top'],
+  ['姜黄棉质背心', '上衣', '姜黄', '#d9a441', 40, '出游', '夏', '姜黄比荧光黄友好，暖调能驾驭。', '别选柠檬黄或荧光黄。', 'top-tank', 'top'],
+  ['黑色薄高领', '上衣', '黑色', '#2b2b2b', 45, '约会', '秋冬', '黑色做背景很稳，配暖棕下装更有层次。', '领子别堆太高，显脖子短。', 'top-turtleneck', 'top'],
+  ['砖红宽松衬衫', '上衣', '砖红', '#b85b45', 58, '日常', '春秋', '砖红比正红温柔，暖调更友好。', '玫红、荧光橘容易显土。', 'top-shirt', 'top'],
+
+  ['深蓝高腰直筒裤', '下装', '深蓝', '#2f4a66', 65, '上课', '四季', '深蓝稳重又比黑色柔和，高腰拉比例。', '别选浅灰蓝，容易显脏。', 'bottom-pants', 'bottom'],
+  ['卡其工装裤', '下装', '卡其', '#a8926a', 70, '上课', '春秋', '卡其比浅米色友好，耐脏实穿。', '大面积浅卡其容易和黄调打架。', 'bottom-cargo', 'bottom'],
+  ['黑色高腰 A 字半裙', '下装', '黑色', '#222222', 55, '约会', '四季', '黑色收敛视觉，把重点留给上衣和唇色。', '裙长别卡在最显腿短的位置。', 'bottom-skirt', 'bottom'],
+  ['浅蓝直筒牛仔', '下装', '浅蓝', '#8fb0c9', 68, '上课', '夏', '浅蓝牛仔清爽，中和黄调。', '冷灰蓝容易显脏。', 'bottom-jeans', 'bottom'],
+  ['深棕工装短裤', '下装', '深棕', '#6b4a32', 55, '出游', '夏', '深棕暖调耐脏，户外活动很合适。', '裤腿别太宽，容易显矮。', 'bottom-shorts', 'bottom'],
+  ['中灰西裤', '下装', '中灰', '#6f6f6f', 70, '上课', '四季', '中灰比浅灰更显质感，答辩面试都能穿。', '避开浅灰蓝和亮银配饰。', 'bottom-pants', 'bottom'],
+
+  ['浅蓝牛仔外套', '外套', '浅蓝牛仔', '#7d9db8', 85, '出游', '春秋', '牛仔蓝中和黄调，敞开穿更清爽。', '别选 oversize 到胯部。', 'outer-jacket', 'outer'],
+  ['驼色呢子大衣', '外套', '驼色', '#c19a6b', 165, '日常', '冬', '驼色是黄黑皮友好的经典暖色。', '避开浅灰、冷米白大衣。', 'outer-coat', 'outer'],
+  ['深蓝针织马甲', '外套', '深蓝', '#34506e', 50, '上课', '春秋', '学院感强，深蓝显精神。', '马甲别太紧，坐下会勒。', 'outer-vest', 'outer'],
+  ['米白防晒衬衫', '外套', '米白', '#f0e6d2', 55, '出游', '夏', '敞开当防晒层，实用不闷。', '太透记得叠穿。', 'outer-shirt', 'outer'],
+
+  ['白色帆布鞋', '鞋履', '米白', '#f5f1e8', 60, '上课', '四季', '干净百搭，学生党闭眼入。', '浅色鞋要常刷，不然显脏。', 'shoes-canvas', 'shoes'],
+  ['黑色板鞋', '鞋履', '黑色', '#2c2c2c', 70, '日常', '四季', '耐脏好搭，和深蓝深棕都很合。', '鞋型别太笨重。', 'shoes-sneaker', 'shoes'],
+  ['棕色短靴', '鞋履', '棕色', '#6b442b', 95, '约会', '秋冬', '暖棕呼应黄黑皮，秋冬氛围感强。', '筒高别卡小腿最粗处。', 'shoes-boots', 'shoes'],
+  ['米白帆布鞋', '鞋履', '米白', '#e8dcc4', 55, '出游', '春夏', '比纯白柔和，拍照干净。', '注意防滑。', 'shoes-canvas', 'shoes'],
+
+  ['银色小圆耳钉', '配饰', '银色', '#c9c9c9', 15, '上课', '四季', '小体积不抢戏，银色不挑黄调。', '耳洞敏感选防过敏材质。', 'acc-earrings', 'accessory'],
+  ['细金项链', '配饰', '金色', '#d4a94a', 25, '约会', '四季', '金色更暖，和黄黑皮很合拍。', '脖颈短选短链。', 'acc-necklace', 'accessory'],
+  ['细银项链', '配饰', '银色', '#c9c9c9', 22, '上课', '四季', '清爽低调，日常加一点层次。', '别堆太多层。', 'acc-necklace', 'accessory'],
+  ['深色棒球帽', '配饰', '深灰', '#3b3b3b', 30, '出游', '四季', '防晒又遮油头，早八友好。', '帽型别太塌。', 'acc-cap', 'accessory'],
+  ['编织草帽', '配饰', '浅棕', '#c9a06a', 28, '出游', '夏', '度假感强，和姜黄、卡其很搭。', '风大注意固定。', 'acc-hat', 'accessory'],
+  ['深色发夹套装', '配饰', '深棕', '#4a3728', 12, '日常', '四季', '小物件换心情，深色不挑发色。', '别夹太紧。', 'acc-hairclip', 'accessory'],
+
+  ['黑色帆布托特包', '包袋', '黑色', '#2b2b2b', 45, '上课', '四季', '能装电脑课本，耐脏百搭。', '别买太薄的，装满会塌。', 'bag-tote', 'bag'],
+  ['米白帆布包', '包袋', '米白', '#efe6d3', 38, '出游', '春夏', '清爽柔和，拍照好看。', '浅色容易脏，注意清洗。', 'bag-tote', 'bag'],
+  ['黑色双肩包', '包袋', '黑色', '#2b2b2b', 60, '上课', '四季', '解放双手，通勤上课都合适。', '别选太鼓的，显厚重。', 'bag-backpack', 'bag'],
+
+  ['半入耳式有线耳机', '耳机', '白色', '#e5e5e5', 35, '上课', '四季', '价格友好，图书馆不漏音。', '线材容易缠，收纳袋必备。', 'audio-earbuds', 'audio'],
+  ['平价头戴式耳机', '耳机', '深灰', '#3f3f3f', 95, '上课', '四季', '包耳隔音好，自习更专注。', '选不夹头的。', 'audio-headphones', 'audio'],
+  ['开放式耳夹耳机', '耳机', '浅金', '#d8c8a8', 110, '出游', '四季', '不塞耳，走路骑车更留意环境。', '嘈杂环境低音量可能听不清。', 'audio-clip', 'audio']
+]
+
 function seed() {
   const userCount = db.prepare('SELECT COUNT(*) AS c FROM users').get().c
   if (userCount === 0) {
@@ -365,6 +448,18 @@ function seed() {
       rows.forEach((row) => insertItem.run(...row, adminId))
     })
     insertMany(itemsSeed)
+  }
+
+  const wardrobeCount = db.prepare('SELECT COUNT(*) AS c FROM wardrobe_items').get().c
+  if (wardrobeCount === 0) {
+    const insertWardrobe = db.prepare(`
+      INSERT INTO wardrobe_items (name, category, color_name, color_hex, price, scene, season, reason, avoid, art, kind)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `)
+    const insertMany = db.transaction((rows) => {
+      rows.forEach((row) => insertWardrobe.run(...row))
+    })
+    insertMany(wardrobeSeed)
   }
 }
 

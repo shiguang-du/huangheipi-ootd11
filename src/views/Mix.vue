@@ -1,0 +1,362 @@
+<template>
+  <div class="container">
+    <div class="page-head">
+      <h1>自由搭配一日穿搭</h1>
+      <p>从衣橱里挑上衣、下装、外套、鞋、配饰、包和耳机，实时拼出整套。图片为原创开源 SVG，免费可商用，可按颜色动态换色。</p>
+    </div>
+
+    <div class="card filters" style="justify-content: space-between;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button v-for="s in scenes" :key="s" class="tab" :class="{ active: scene === s }" @click="scene = s">{{ s }}</button>
+      </div>
+      <select v-model="season" class="select" style="width: auto; min-width: 110px;">
+        <option v-for="s in seasons" :key="s" :value="s">{{ s }}</option>
+      </select>
+    </div>
+
+    <div class="mix-layout">
+      <!-- 左：挑单品 -->
+      <section class="card panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <h2 style="margin: 0;">我的衣橱</h2>
+          <select v-model="sceneFilter" class="select" style="width: auto; min-width: 130px;">
+            <option value="">全部场景</option>
+            <option v-for="s in scenes" :key="s" :value="s">{{ s }}</option>
+          </select>
+        </div>
+
+        <div class="kind-tabs">
+          <button v-for="k in kinds" :key="k.key" class="tab" :class="{ active: activeKind === k.key }" @click="activeKind = k.key">
+            {{ k.label }}<span v-if="selected[k.key]" class="dot"></span>
+          </button>
+        </div>
+
+        <div v-if="loading" class="loading">正在打开衣橱…</div>
+        <div v-else class="wardrobe-grid">
+          <button
+            v-for="item in filteredWardrobe"
+            :key="item.id"
+            class="wardrobe-item"
+            :class="{ picked: selected[activeKind]?.id === item.id }"
+            @click="pick(item)"
+          >
+            <WardrobeIcon :art="item.art" :color="item.color_hex" :size="64" :label="item.name" />
+            <strong>{{ item.name }}</strong>
+            <span class="chip">{{ item.color_name }}</span>
+            <span class="price">¥{{ item.price }}</span>
+          </button>
+        </div>
+        <p v-if="!filteredWardrobe.length" class="empty" style="padding: 20px;">这个条件下暂时没有单品，换个场景看看。</p>
+      </section>
+
+      <!-- 右：预览与分析 -->
+      <section>
+        <div class="card panel">
+          <h2>今日搭配预览</h2>
+          <div class="preview-board">
+            <div v-for="k in kinds" :key="k.key" class="preview-slot" :class="'slot-' + k.key">
+              <template v-if="selected[k.key]">
+                <WardrobeIcon :art="selected[k.key].art" :color="selected[k.key].color_hex" :size="76" :label="selected[k.key].name" />
+                <span class="slot-label">{{ selected[k.key].name }}</span>
+              </template>
+              <template v-else>
+                <div class="slot-empty">{{ k.label }}待选</div>
+              </template>
+            </div>
+          </div>
+
+          <div class="analysis">
+            <div class="analysis-row">
+              <span>整套预算</span>
+              <strong>¥{{ totalPrice }}</strong>
+            </div>
+            <div class="analysis-row">
+              <span>黄黑皮友好度</span>
+              <strong :class="friendly >= 4 ? 'good' : 'warn'">{{ friendly }} / 5</strong>
+            </div>
+            <div class="friendly-bar"><span :style="{ width: (friendly / 5 * 100) + '%' }"></span></div>
+          </div>
+        </div>
+
+        <div class="card panel">
+          <h2>这套为什么合适</h2>
+          <ul class="reason-list">
+            <li v-for="(text, index) in reasons" :key="index">{{ text }}</li>
+          </ul>
+          <p v-if="!reasons.length" class="empty" style="padding: 12px;">先挑几件单品，理由会自动出现在这里。</p>
+          <div v-if="avoids.length" class="note" style="margin-top: 12px;">
+            <strong>避雷提醒：</strong>
+            <span v-for="(text, index) in avoids" :key="index">{{ text }} </span>
+          </div>
+        </div>
+
+        <div class="card panel">
+          <h2>保存这套搭配</h2>
+          <div class="field"><label>搭配名字</label><input v-model="form.title" class="input" placeholder="例如：周一早八干净通勤" /></div>
+          <div class="field"><label>备注（可选）</label><textarea v-model="form.note" class="textarea" placeholder="记下今天的心情或场合～"></textarea></div>
+          <label class="checkline"><input v-model="form.is_public" type="checkbox" /> 同步到搭配广场，给大家参考</label>
+          <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" :disabled="saving" @click="saveOutfit">
+            {{ saving ? '保存中…' : '保存到我的搭配' }}
+          </button>
+          <p v-if="!userStore.isLogin" class="hint">未登录也能随便试穿；登录后可保存和分享。</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="section-title">
+      <h2>搭配广场</h2>
+      <span>看看大家怎么配</span>
+    </div>
+    <div class="tabs">
+      <button class="tab" :class="{ active: feedTab === 'public' }" @click="feedTab = 'public'; loadFeed()">大家搭配</button>
+      <button class="tab" :class="{ active: feedTab === 'mine' }" @click="feedTab = 'mine'; loadFeed()">我的搭配</button>
+    </div>
+
+    <div v-if="feedLoading" class="loading">加载中…</div>
+    <div v-else-if="feed.length" class="feed-grid">
+      <div v-for="outfit in feed" :key="outfit.id" class="card panel feed-card">
+        <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;">
+          <div>
+            <h3 style="margin: 0 0 4px;">{{ outfit.title }}</h3>
+            <span class="chip accent">{{ outfit.scene }}</span>
+            <span class="chip">{{ outfit.season }}</span>
+          </div>
+          <span class="price">¥{{ outfitTotal(outfit) }}</span>
+        </div>
+
+        <div class="feed-icons">
+          <template v-for="k in kinds" :key="k.key">
+            <WardrobeIcon
+              v-if="outfit[k.field]"
+              :art="outfit[k.artField]"
+              :color="outfit[k.colorField]"
+              :size="46"
+              :label="outfit[k.nameField]"
+            />
+          </template>
+        </div>
+
+        <p v-if="outfit.note" class="feed-note">{{ outfit.note }}</p>
+        <div class="card-foot">
+          <span>@{{ outfit.author_name }} · 👍 {{ outfit.likes }}</span>
+          <span>{{ outfit.created_at }}</span>
+        </div>
+        <div class="form-actions" style="margin-top: 10px;">
+          <button class="btn btn-ghost btn-sm" @click="applyOutfit(outfit)">套用这套</button>
+          <button v-if="userStore.isLogin" class="btn btn-ghost btn-sm" @click="likeOutfit(outfit.id)">点赞</button>
+          <button v-if="feedTab === 'mine'" class="btn btn-danger btn-sm" @click="removeOutfit(outfit.id)">删除</button>
+        </div>
+      </div>
+    </div>
+    <div v-else class="card empty"><span class="big">🧥</span>还没有搭配，来当第一个吧。</div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed, onMounted } from 'vue'
+import api from '../api'
+import WardrobeIcon from '../components/WardrobeIcon.vue'
+import { useUserStore } from '../stores/user'
+import { showToast, errMessage, scenes, seasons } from '../utils'
+
+const userStore = useUserStore()
+const wardrobe = ref([])
+const loading = ref(true)
+const saving = ref(false)
+const activeKind = ref('top')
+const scene = ref('日常')
+const season = ref('四季')
+const sceneFilter = ref('')
+const feedTab = ref('public')
+const feed = ref([])
+const feedLoading = ref(true)
+
+const kinds = [
+  { key: 'top', label: '上衣', field: 'top_id', artField: 'top_art', colorField: 'top_color', nameField: 'top_name' },
+  { key: 'bottom', label: '下装', field: 'bottom_id', artField: 'bottom_art', colorField: 'bottom_color', nameField: 'bottom_name' },
+  { key: 'outer', label: '外套', field: 'outer_id', artField: 'outer_art', colorField: 'outer_color', nameField: 'outer_name' },
+  { key: 'shoes', label: '鞋履', field: 'shoes_id', artField: 'shoes_art', colorField: 'shoes_color', nameField: 'shoes_name' },
+  { key: 'accessory', label: '配饰', field: 'accessory_id', artField: 'accessory_art', colorField: 'accessory_color', nameField: 'accessory_name' },
+  { key: 'bag', label: '包袋', field: 'bag_id', artField: 'bag_art', colorField: 'bag_color', nameField: 'bag_name' },
+  { key: 'audio', label: '耳机', field: 'audio_id', artField: 'audio_art', colorField: 'audio_color', nameField: 'audio_name' }
+]
+
+const selected = reactive(Object.fromEntries(kinds.map((k) => [k.key, null])))
+const form = reactive({ title: '', note: '', is_public: true })
+
+const filteredWardrobe = computed(() => wardrobe.value.filter((item) => {
+  if (item.kind !== activeKind.value) return false
+  if (sceneFilter.value && item.scene !== sceneFilter.value && item.scene !== '通用') return false
+  return true
+}))
+
+const chosenItems = computed(() => kinds.map((k) => selected[k.key]).filter(Boolean))
+
+const totalPrice = computed(() => chosenItems.value.reduce((sum, item) => sum + item.price, 0))
+
+const goodWords = ['燕麦', '焦糖', '墨绿', '深蓝', '驼', '棕', '酒红', '米白', '姜黄', '砖红', '卡其', '银', '黑', '深灰']
+const badWords = ['荧光', '灰粉', '冷紫', '柠檬', '浅灰蓝']
+
+function colorScore(name) {
+  if (badWords.some((word) => name.includes(word))) return 1
+  if (goodWords.some((word) => name.includes(word))) return 5
+  return 3
+}
+
+const friendly = computed(() => {
+  if (!chosenItems.value.length) return 0
+  const sum = chosenItems.value.reduce((acc, item) => acc + colorScore(item.color_name), 0)
+  return Math.round((sum / chosenItems.value.length) * 10) / 10
+})
+
+const reasons = computed(() => chosenItems.value.slice(0, 5).map((item) => `${item.name}：${item.reason}`))
+const avoids = computed(() => chosenItems.value.map((item) => item.avoid).filter(Boolean).slice(0, 4))
+
+function pick(item) {
+  selected[activeKind.value] = selected[activeKind.value]?.id === item.id ? null : item
+}
+
+async function loadWardrobe() {
+  try {
+    const data = await api.get('/wardrobe')
+    wardrobe.value = data.list
+  } catch (error) {
+    showToast(errMessage(error))
+  } finally {
+    loading.value = false
+  }
+}
+
+function outfitTotal(outfit) {
+  return kinds.reduce((sum, k) => sum + (outfit[k.field] ? Number(outfit[k.priceField] || 0) : 0), 0)
+}
+
+function enrichOutfit(outfit) {
+  return kinds.reduce((acc, k) => {
+    const piece = wardrobe.value.find((item) => item.id === outfit[k.field])
+    acc[k.artField] = outfit[k.artField] || piece?.art || 'top-tee'
+    acc[k.colorField] = outfit[k.colorField] || piece?.color_hex || '#ddd'
+    acc[k.nameField] = outfit[k.nameField] || piece?.name || ''
+    acc[k.priceField] = piece?.price || 0
+    return acc
+  }, { ...outfit })
+}
+
+async function loadFeed() {
+  feedLoading.value = true
+  try {
+    const path = feedTab.value === 'mine' ? '/me/outfits' : '/outfits'
+    const data = await api.get(path, { params: feedTab.value === 'mine' ? undefined : { pageSize: 12 } })
+    feed.value = (data.list || []).map(enrichOutfit)
+  } catch (error) {
+    showToast(errMessage(error))
+  } finally {
+    feedLoading.value = false
+  }
+}
+
+async function saveOutfit() {
+  if (!userStore.isLogin) {
+    showToast('先登录才能保存搭配哦')
+    return
+  }
+  if (!chosenItems.value.length) return showToast('至少挑一件单品再保存')
+  saving.value = true
+  try {
+    const payload = { title: form.title || `${scene.value} · 我的搭配`, scene: scene.value, season: season.value, note: form.note, is_public: form.is_public }
+    for (const k of kinds) payload[k.field] = selected[k.key]?.id || null
+    await api.post('/outfits', payload)
+    showToast(form.is_public ? '已保存并同步到广场' : '已保存到我的搭配')
+    form.title = ''
+    form.note = ''
+    feedTab.value = 'mine'
+    await loadFeed()
+  } catch (error) {
+    showToast(errMessage(error))
+  } finally {
+    saving.value = false
+  }
+}
+
+function applyOutfit(outfit) {
+  for (const k of kinds) selected[k.key] = wardrobe.value.find((item) => item.id === outfit[k.field]) || null
+  scene.value = outfit.scene
+  season.value = outfit.season
+  form.title = `${outfit.title} · 我的版本`
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+  showToast('已套用，可以继续改成你喜欢的')
+}
+
+async function likeOutfit(id) {
+  try {
+    await api.post(`/outfits/${id}/like`)
+    showToast('点赞成功')
+    await loadFeed()
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
+async function removeOutfit(id) {
+  if (!window.confirm('确定删除这套搭配吗？')) return
+  try {
+    await api.delete(`/outfits/${id}`)
+    showToast('已删除')
+    await loadFeed()
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
+onMounted(async () => {
+  await loadWardrobe()
+  await loadFeed()
+})
+</script>
+
+<style scoped>
+.mix-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+.kind-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
+.wardrobe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.wardrobe-item {
+  border: 1px solid var(--line); background: #fffdf9; border-radius: 14px;
+  padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  transition: 0.18s; text-align: center;
+}
+.wardrobe-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+.wardrobe-item.picked { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 2px rgba(180,83,9,0.12); }
+.wardrobe-item strong { font-size: 12px; line-height: 1.3; }
+.wardrobe-item .chip { font-size: 11px; padding: 1px 7px; }
+.wardrobe-item .price { color: var(--accent-dark); font-weight: 800; font-size: 13px; }
+.preview-board {
+  position: relative; height: 330px; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, #fffaf0, #f6e7d0);
+  border: 1px dashed #e3c69b;
+}
+.preview-slot { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.slot-top { top: 8px; left: 8px; width: 34%; }
+.slot-outer { top: 8px; right: 8px; width: 34%; }
+.slot-bottom { top: 120px; left: 8px; width: 34%; }
+.slot-accessory { top: 120px; right: 8px; width: 32%; }
+.slot-shoes { bottom: 12px; left: 12px; width: 30%; }
+.slot-bag { bottom: 12px; left: 43%; width: 26%; }
+.slot-audio { bottom: 12px; right: 12px; width: 26%; }
+.slot-label { font-size: 10px; color: var(--muted); max-width: 100px; text-align: center; line-height: 1.2; }
+.slot-empty { width: 100%; height: 76px; display: grid; place-items: center; border: 1px dashed #d9c0a0; border-radius: 12px; color: #b49a79; font-size: 12px; background: rgba(255,255,255,0.45); }
+.analysis { margin-top: 14px; }
+.analysis-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+.analysis-row strong { color: var(--accent-dark); font-size: 17px; }
+.analysis-row strong.good { color: var(--green); }
+.analysis-row strong.warn { color: var(--red); }
+.friendly-bar { height: 8px; background: #efe3d2; border-radius: 999px; overflow: hidden; }
+.friendly-bar span { display: block; height: 100%; background: linear-gradient(90deg, #e5b04b, #2f6f4f); border-radius: 999px; transition: width 0.3s; }
+.reason-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 12px; }
+.feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: #fffaf0; border-radius: 12px; min-height: 70px; align-items: center; }
+.feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
+@media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } }
+</style>
