@@ -103,7 +103,7 @@ npm run test:smoke  # 对 http://127.0.0.1:3000 跑接口冒烟测试
 - 启动命令：`node server/index.js`
 - 服务监听：`process.env.PORT || 3000`，绑定 `0.0.0.0`
 - 环境变量：`.env.example` 中给出 `PORT`、`JWT_SECRET`、`NODE_ENV`；部署时注入 `PORT` 和自定义 `JWT_SECRET`
-- 公网地址：**待部署后填入**
+- 公网地址：**https://hhs-style-buddy.app.workbuddy.host/?sharecode=64M2RHQD6D**
 
 数据库备份：
 
