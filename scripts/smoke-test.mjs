@@ -18,7 +18,8 @@ function assert(condition, message) {
   if (!condition) throw new Error(`断言失败：${message}`)
 }
 
-const student = `s${Date.now().toString().slice(-8)}`
+// 固定测试账号，避免每次运行都新建账号造成垃圾数据堆积
+const student = 'smoke_test'
 const studentPassword = '123456'
 
 const health = await request('/api/health')
@@ -27,16 +28,23 @@ assert(health.ok, '健康检查')
 const stats = await request('/api/stats')
 assert(stats.looks >= 12 && stats.items >= 18, '初始化数据')
 
-const registered = await request('/api/auth/register', {
-  method: 'POST',
-  body: { username: student, password: studentPassword }
-})
-assert(registered.token, '注册返回 token')
-
-const login = await request('/api/auth/login', {
-  method: 'POST',
-  body: { username: student, password: studentPassword }
-})
+// 先登录，登录失败才注册，保证脚本可重复运行且不留多余账号
+let login
+try {
+  login = await request('/api/auth/login', {
+    method: 'POST',
+    body: { username: student, password: studentPassword }
+  })
+} catch {
+  await request('/api/auth/register', {
+    method: 'POST',
+    body: { username: student, password: studentPassword }
+  })
+  login = await request('/api/auth/login', {
+    method: 'POST',
+    body: { username: student, password: studentPassword }
+  })
+}
 assert(login.user.role === 'user', '普通用户角色')
 
 const admin = await request('/api/auth/login', {
@@ -73,6 +81,7 @@ const comment = await request(`/api/looks/${looks.list[0].id}/comments`, {
   method: 'POST', token: login.token, body: { content: '这套配色挺适合上课的' }
 })
 assert(comment.id > 0, '发表评论')
+await request(`/api/comments/${comment.id}`, { method: 'DELETE', token: login.token })
 
 const favorites = await request('/api/me/favorites', { token: login.token })
 assert(Array.isArray(favorites.list), '收藏列表')
@@ -102,6 +111,9 @@ assert(createdItem.status === 'approved', '好物投稿直接发布')
 
 const itemDetail = await request(`/api/items/${createdItem.id}`)
 assert(itemDetail.status === 'approved', '好物状态为已发布')
+
+// 清理本次测试创建的数据，避免污染展示内容
+await request(`/api/items/${createdItem.id}`, { method: 'DELETE', token: login.token })
 
 const wardrobe = await request('/api/wardrobe?category=上衣')
 assert(wardrobe.list.length >= 5, '衣橱单品列表')
