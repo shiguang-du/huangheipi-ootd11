@@ -22,7 +22,7 @@
     <div class="card panel">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <h2 style="margin: 0;">我的搭配方案</h2>
-        <button class="btn btn-primary btn-sm" @click="showLookForm = !showLookForm">{{ showLookForm ? '收起' : '＋ 投稿搭配' }}</button>
+        <button class="btn btn-primary btn-sm" @click="showLookForm = !showLookForm">{{ showLookForm ? '收起' : '＋ 发布搭配' }}</button>
       </div>
 
       <form v-if="showLookForm" @submit.prevent="submitLook" style="margin-top: 16px;">
@@ -36,7 +36,7 @@
           <div class="field"><label>场景</label><select v-model="lookForm.scene" class="select"><option v-for="s in scenes" :key="s" :value="s">{{ s }}</option></select></div>
           <div class="field"><label>季节</label><select v-model="lookForm.season" class="select"><option v-for="s in seasons" :key="s" :value="s">{{ s }}</option></select></div>
         </div>
-        <button class="btn btn-primary" type="submit">提交审核</button>
+        <button class="btn btn-primary" type="submit">发布搭配</button>
       </form>
 
       <div v-if="lookEdit.id" class="card panel" style="margin-top: 16px; box-shadow: none;">
@@ -120,7 +120,7 @@ const lookForm = reactive({
   colors: '', outfit: '', makeup: '', lip: '', accessories: '', reason: '', avoid: ''
 })
 
-const statusText = (status) => ({ approved: '已上架', pending: '审核中', rejected: '未通过' }[status] || status)
+const statusText = (status) => ({ approved: '已发布', pending: '已发布', rejected: '已下架' }[status] || status)
 
 async function load() {
   try {
@@ -148,7 +148,7 @@ async function updateName() {
 async function submitLook() {
   try {
     await api.post('/looks', lookForm)
-    showToast('搭配已提交，等管理员审核')
+    showToast('搭配发布成功！')
     showLookForm.value = false
     Object.assign(lookForm, { title: '', colors: '', outfit: '', reason: '', avoid: '' })
     await load()

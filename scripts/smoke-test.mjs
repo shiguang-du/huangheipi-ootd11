@@ -62,7 +62,7 @@ const createdLook = await request('/api/looks', {
     reason: '暖色同调，适合黄黑皮', avoid: '避开灰粉色'
   }
 })
-assert(createdLook.status === 'pending', '普通用户投稿进入待审核')
+assert(createdLook.status === 'approved', '普通用户投稿直接发布')
 
 const favorite = await request(`/api/looks/${looks.list[0].id}/favorite`, {
   method: 'POST', token: login.token
@@ -80,15 +80,11 @@ assert(Array.isArray(favorites.list), '收藏列表')
 const submissions = await request('/api/me/submissions', { token: login.token })
 assert(submissions.looks.some((item) => item.id === createdLook.id), '我的投稿')
 
-const pending = await request('/api/admin/looks?status=pending', { token: admin.token })
-assert(pending.list.some((item) => item.id === createdLook.id), '管理员待审列表')
+const publishedLooks = await request('/api/looks')
+assert(publishedLooks.list.some((item) => item.id === createdLook.id), '投稿直接出现在公开搭配列表')
 
-await request(`/api/admin/looks/${createdLook.id}/status`, {
-  method: 'PATCH', token: admin.token, body: { status: 'approved' }
-})
-
-const approved = await request(`/api/looks/${createdLook.id}`)
-assert(approved.status === 'approved', '管理员审核通过')
+const detailLook = await request(`/api/looks/${createdLook.id}`)
+assert(detailLook.status === 'approved', '投稿状态为已发布')
 
 await request(`/api/looks/${createdLook.id}`, { method: 'DELETE', token: login.token })
 
@@ -102,14 +98,10 @@ const createdItem = await request('/api/items', {
     scene: '日常', season: '四季', reason: '显气色但不夸张', avoid: '偏干先润唇'
   }
 })
-assert(createdItem.status === 'pending', '好物投稿待审核')
-
-await request(`/api/admin/items/${createdItem.id}/status`, {
-  method: 'PATCH', token: admin.token, body: { status: 'approved' }
-})
+assert(createdItem.status === 'approved', '好物投稿直接发布')
 
 const itemDetail = await request(`/api/items/${createdItem.id}`)
-assert(itemDetail.status === 'approved', '好物审核通过')
+assert(itemDetail.status === 'approved', '好物状态为已发布')
 
 const wardrobe = await request('/api/wardrobe?category=上衣')
 assert(wardrobe.list.length >= 5, '衣橱单品列表')

@@ -32,7 +32,7 @@
       </div>
       <div class="field"><label>适合黄黑皮的理由</label><textarea v-model="form.reason" class="textarea" required></textarea></div>
       <div class="field"><label>避雷点</label><textarea v-model="form.avoid" class="textarea" required></textarea></div>
-      <button class="btn btn-primary" type="submit">提交审核</button>
+      <button class="btn btn-primary" type="submit">发布好物</button>
     </form>
 
     <div v-if="loading" class="loading">正在翻好物清单…</div>
@@ -94,7 +94,7 @@ function go(target) { page.value = target; load() }
 async function submitItem() {
   try {
     await api.post('/items', form)
-    showToast('已提交，等管理员审核')
+    showToast('发布成功！已经出现在好物清单里啦')
     showForm.value = false
     Object.assign(form, { name: '', reason: '', avoid: '' })
     await load()

@@ -465,4 +465,8 @@ function seed() {
 
 seed()
 
+// 按用户要求取消审核：历史“审核中”的内容直接上架
+db.prepare("UPDATE looks SET status = 'approved' WHERE status = 'pending'").run()
+db.prepare("UPDATE items SET status = 'approved' WHERE status = 'pending'").run()
+
 export default db

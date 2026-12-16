@@ -203,12 +203,13 @@ app.post('/api/looks', authRequired, (req, res) => {
   const data = lookInput(req.body)
   const required = ['title', 'scene', 'season', 'colors', 'outfit', 'reason', 'avoid']
   for (const key of required) if (!data[key]) return fail(res, `请填写${key}`)
-  const status = req.user.role === 'admin' && req.body.status === 'approved' ? 'approved' : 'pending'
+  // 按用户要求：投稿后直接发布，不走人工审核
+  const status = 'approved'
   const info = db.prepare(`
     INSERT INTO looks (title, scene, season, budget, colors, outfit, makeup, lip, accessories, reason, avoid, cover, author_id, status)
     VALUES (@title, @scene, @season, @budget, @colors, @outfit, @makeup, @lip, @accessories, @reason, @avoid, @cover, @author_id, @status)
   `).run({ ...data, author_id: req.user.id, status })
-  res.status(201).json({ id: Number(info.lastInsertRowid), status, message: status === 'pending' ? '已提交，等待管理员审核' : '发布成功' })
+  res.status(201).json({ id: Number(info.lastInsertRowid), status, message: '发布成功' })
 })
 
 app.put('/api/looks/:id', authRequired, (req, res) => {
@@ -313,12 +314,13 @@ app.get('/api/items/:id', (req, res) => {
 app.post('/api/items', authRequired, (req, res) => {
   const data = itemInput(req.body)
   if (!data.name || !data.category) return fail(res, '请填写名称与分类')
-  const status = req.user.role === 'admin' && req.body.status === 'approved' ? 'approved' : 'pending'
+  // 按用户要求：投稿后直接发布，不走人工审核
+  const status = 'approved'
   const info = db.prepare(`
     INSERT INTO items (name, category, price_min, price_max, scene, season, reason, avoid, submitted_by, status)
     VALUES (@name, @category, @price_min, @price_max, @scene, @season, @reason, @avoid, @submitted_by, @status)
   `).run({ ...data, submitted_by: req.user.id, status })
-  res.status(201).json({ id: Number(info.lastInsertRowid), status, message: status === 'pending' ? '已提交，等待审核' : '发布成功' })
+  res.status(201).json({ id: Number(info.lastInsertRowid), status, message: '发布成功' })
 })
 
 app.put('/api/items/:id', authRequired, (req, res) => {
@@ -470,14 +472,18 @@ app.get('/api/admin/overview', authRequired, adminRequired, (req, res) => {
 })
 
 app.get('/api/admin/looks', authRequired, adminRequired, (req, res) => {
-  const status = text(req.query.status, 20) || 'pending'
-  const list = db.prepare(`${lookSelect} WHERE l.status = ? ORDER BY l.id DESC`).all(status)
+  const status = text(req.query.status, 20) || 'approved'
+  const list = status === 'all'
+    ? db.prepare(`${lookSelect} ORDER BY l.id DESC`).all()
+    : db.prepare(`${lookSelect} WHERE l.status = ? ORDER BY l.id DESC`).all(status)
   res.json({ list })
 })
 
 app.get('/api/admin/items', authRequired, adminRequired, (req, res) => {
-  const status = text(req.query.status, 20) || 'pending'
-  const list = db.prepare(`${itemSelect} WHERE i.status = ? ORDER BY i.id DESC`).all(status)
+  const status = text(req.query.status, 20) || 'approved'
+  const list = status === 'all'
+    ? db.prepare(`${itemSelect} ORDER BY i.id DESC`).all()
+    : db.prepare(`${itemSelect} WHERE i.status = ? ORDER BY i.id DESC`).all(status)
   res.json({ list })
 })
 

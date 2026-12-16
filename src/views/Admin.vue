@@ -2,13 +2,13 @@
   <div class="container">
     <div class="page-head">
       <h1>管理后台</h1>
-      <p>审核同学投稿的搭配与好物，保持站内推荐更适合黄黑皮、更贴近学生预算。</p>
+      <p>管理已发布的搭配与好物，必要时可以下架不合适的内容。</p>
     </div>
 
     <div class="stat-row">
       <div class="card stat-card"><strong>{{ overview.users || 0 }}</strong><span>注册用户</span></div>
-      <div class="card stat-card"><strong>{{ overview.pendingLooks || 0 }}</strong><span>待审搭配</span></div>
-      <div class="card stat-card"><strong>{{ overview.pendingItems || 0 }}</strong><span>待审好物</span></div>
+      <div class="card stat-card"><strong>{{ overview.looks || 0 }}</strong><span>已发搭配</span></div>
+      <div class="card stat-card"><strong>{{ overview.items || 0 }}</strong><span>已发好物</span></div>
     </div>
 
     <div class="tabs">
@@ -30,12 +30,13 @@
             </p>
           </div>
           <div class="actions">
-            <button class="btn btn-primary btn-sm" @click="currentId = row.id; review('approved')">通过</button>
-            <button class="btn btn-ghost btn-sm" @click="currentId = row.id; review('rejected')">不通过</button>
+            <span class="chip" :class="row.status === 'approved' ? 'accent' : ''">{{ row.status === 'approved' ? '已发布' : '已下架' }}</span>
+            <button v-if="row.status === 'approved'" class="btn btn-ghost btn-sm" @click="currentId = row.id; review('rejected')">下架</button>
+            <button v-else class="btn btn-primary btn-sm" @click="currentId = row.id; review('approved')">恢复</button>
           </div>
         </div>
       </div>
-      <div v-else class="empty"><span class="big">✅</span>当前没有待审核内容。</div>
+      <div v-else class="empty"><span class="big">✅</span>还没有投稿内容。</div>
     </div>
   </div>
 </template>
@@ -56,7 +57,7 @@ async function load() {
   try {
     const [overviewData, listData] = await Promise.all([
       api.get('/admin/overview'),
-      api.get(`/admin/${tab.value}`, { params: { status: 'pending' } })
+      api.get(`/admin/${tab.value}`, { params: { status: 'all' } })
     ])
     overview.value = overviewData
     list.value = listData.list
@@ -70,7 +71,7 @@ async function load() {
 async function review(status) {
   try {
     await api.patch(`/admin/${tab.value}/${currentId}/status`, { status })
-    showToast(status === 'approved' ? '已通过审核' : '已标记为不通过')
+    showToast(status === 'approved' ? '已恢复发布' : '已下架')
     await load()
   } catch (error) {
     showToast(errMessage(error))
