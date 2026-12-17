@@ -12,23 +12,14 @@
               </linearGradient>
             </defs>
             <rect width="44" height="44" rx="13" fill="url(#brandWarm)" />
-            <!-- 暖阳 -->
-            <circle cx="31" cy="13" r="5" fill="#fff2d8" opacity="0.9" />
-            <!-- 麦穗：主茎 -->
-            <path d="M20 37 C20 28 19 21 18 14" fill="none" stroke="#fff8ef" stroke-width="1.8" stroke-linecap="round" />
-            <!-- 麦粒：左右交错 -->
-            <g fill="#fff8ef">
-              <path d="M18 15 C13 14 11 11 11 8 C15 8 18 10 18 15 Z" />
-              <path d="M18 15 C23 14 25 11 25 8 C21 8 18 10 18 15 Z" />
-              <path d="M18 21 C13 20 11 17 11 14 C15 14 18 16 18 21 Z" />
-              <path d="M18 21 C23 20 25 17 25 14 C21 14 18 16 18 21 Z" />
-              <path d="M19 27 C14 26 12 23 12 20 C16 20 19 22 19 27 Z" />
-              <path d="M19 27 C24 26 26 23 26 20 C22 20 19 22 19 27 Z" />
-            </g>
-            <!-- 麦芒 -->
-            <path d="M18 9 L18 4 M14 11 L12 7 M22 11 L24 7" fill="none" stroke="#fff8ef" stroke-width="1.1" stroke-linecap="round" opacity="0.85" />
-            <!-- 叶片 -->
-            <path d="M20 32 C25 30 29 31 31 34 C27 35 23 35 20 32 Z" fill="#fff8ef" opacity="0.9" />
+            <!-- 衣架挂钩 -->
+            <path d="M22 11 q0 -6 4.5 -6 q3 0 3 3 q0 2.4 -2.4 2.4" fill="none" stroke="#fff8ef" stroke-width="2" stroke-linecap="round" />
+            <!-- 提手拱 -->
+            <path d="M16.5 19 v-3 a5.5 5.5 0 0 1 11 0 v3" fill="none" stroke="#fff8ef" stroke-width="2.6" />
+            <!-- 购物袋袋身 -->
+            <path d="M13 19 h18 a3 3 0 0 1 3 3 v12 a3 3 0 0 1 -3 3 h-18 a3 3 0 0 1 -3 -3 v-12 a3 3 0 0 1 3 -3 z" fill="#fff8ef" />
+            <!-- 袋身装饰线 -->
+            <path d="M14 26 h16 M14 30.5 h10" stroke="#a05f3a" stroke-width="1.8" stroke-linecap="round" opacity="0.32" />
           </svg>
           <span class="brand-text">
             平价穿搭好物局
