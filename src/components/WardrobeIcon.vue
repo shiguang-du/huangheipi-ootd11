@@ -142,6 +142,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { asset } from '../utils'
 
 const props = defineProps({
   art: { type: String, default: 'top-tee' },
@@ -155,7 +156,7 @@ const props = defineProps({
 const imageSrc = computed(() => {
   if (!props.imageId) return ''
   const ext = Number(props.imageId) === 2 ? 'png' : 'jpg'
-  return `/images/wardrobe/${props.imageId}.${ext}`
+  return asset(`images/wardrobe/${props.imageId}.${ext}`)
 })
 </script>
 

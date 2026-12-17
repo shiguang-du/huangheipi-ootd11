@@ -22,13 +22,13 @@
 
       <div class="hero-collage" aria-hidden="true">
         <figure class="shot shot-main">
-          <img src="/images/wardrobe/16.jpg" alt="驼色呢子大衣" />
+          <img :src="asset('images/wardrobe/16.jpg')" alt="驼色呢子大衣" />
         </figure>
         <figure class="shot shot-a">
-          <img src="/images/wardrobe/1.jpg" alt="燕麦色圆领针织衫" />
+          <img :src="asset('images/wardrobe/1.jpg')" alt="燕麦色圆领针织衫" />
         </figure>
         <figure class="shot shot-b">
-          <img src="/images/wardrobe/8.jpg" alt="砖红宽松衬衫" />
+          <img :src="asset('images/wardrobe/8.jpg')" alt="砖红宽松衬衫" />
         </figure>
         <div class="swatch-card">
           <span class="swatch-label">今日配色 · LOOK</span>
@@ -108,6 +108,7 @@
 import { ref, onMounted } from 'vue'
 import api from '../api'
 import LookCard from '../components/LookCard.vue'
+import { asset } from '../utils'
 
 const scenes = [
   { key: '上课', en: 'CLASS', no: '01', desc: '早八也能精神' },
