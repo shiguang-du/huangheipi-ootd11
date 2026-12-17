@@ -199,7 +199,7 @@ const chosenItems = computed(() => kinds.map((k) => selected[k.key]).filter(Bool
 
 const totalPrice = computed(() => chosenItems.value.reduce((sum, item) => sum + item.price, 0))
 
-const goodWords = ['燕麦', '焦糖', '墨绿', '深蓝', '驼', '棕', '酒红', '米白', '姜黄', '砖红', '卡其', '银', '黑', '深灰']
+const goodWords = ['燕麦', '焦糖', '宝蓝', '深蓝', '浅蓝', '驼', '棕', '酒红', '米白', '姜黄', '卡其', '薄荷', '深绿', '银', '金', '黑', '灰']
 const badWords = ['荧光', '灰粉', '冷紫', '柠檬', '浅灰蓝']
 
 function colorScore(name) {

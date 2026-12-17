@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { applyWardrobeFix } from '../data/wardrobe-palette'
 
 // ============================================================
 // 数据层：内部用 supabase-js 直连 Supabase（Postgres + Auth）
@@ -295,7 +296,7 @@ async function wardrobe(params = {}) {
   q = q.order('kind', { ascending: true }).order('id', { ascending: true })
   const { data, error } = await q
   if (error) fail('加载衣橱失败：' + error.message)
-  return { list: data || [] }
+  return { list: (data || []).map(applyWardrobeFix) }
 }
 
 async function outfitsList(params = {}) {

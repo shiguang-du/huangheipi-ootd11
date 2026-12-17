@@ -3,7 +3,7 @@
     <header class="site-header">
       <div class="header-inner">
         <RouterLink to="/" class="brand">
-          <svg class="brand-logo" viewBox="0 0 44 44" role="img" aria-label="暖麦笔记">
+          <svg class="brand-logo" viewBox="0 0 44 44" role="img" aria-label="平价穿搭好物局">
             <defs>
               <linearGradient id="brandWarm" x1="0.1" y1="0" x2="0.9" y2="1">
                 <stop offset="0%" stop-color="#f0c98f" />
@@ -31,8 +31,8 @@
             <path d="M20 32 C25 30 29 31 31 34 C27 35 23 35 20 32 Z" fill="#fff8ef" opacity="0.9" />
           </svg>
           <span class="brand-text">
-            暖麦笔记
-            <small>WHEAT SKIN NOTES · 平价穿搭美妆</small>
+            平价穿搭好物局
+            <small>平价穿搭 · 好物 · 自由搭配 · B站灵感</small>
           </span>
         </RouterLink>
 
