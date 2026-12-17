@@ -5,19 +5,30 @@
         <RouterLink to="/" class="brand">
           <svg class="brand-logo" viewBox="0 0 44 44" role="img" aria-label="暖麦笔记">
             <defs>
-              <linearGradient id="brandWarm" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#eac08f" />
-                <stop offset="52%" stop-color="#c9885b" />
-                <stop offset="100%" stop-color="#8f5539" />
+              <linearGradient id="brandWarm" x1="0.1" y1="0" x2="0.9" y2="1">
+                <stop offset="0%" stop-color="#f0c98f" />
+                <stop offset="55%" stop-color="#d1945c" />
+                <stop offset="100%" stop-color="#a05f3a" />
               </linearGradient>
             </defs>
             <rect width="44" height="44" rx="13" fill="url(#brandWarm)" />
-            <path d="M6 12 Q13 4 25 4" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.32" stroke-linecap="round" />
-            <g fill="none" stroke="#fff8ef" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 19 V16 A3 3 0 1 1 26 13" />
-              <path d="M22 19 L10.5 27 Q9.6 27.7 10.7 28.4 L33.3 28.4 Q34.4 27.7 33.5 27 Z" />
+            <!-- 暖阳 -->
+            <circle cx="31" cy="13" r="5" fill="#fff2d8" opacity="0.9" />
+            <!-- 麦穗：主茎 -->
+            <path d="M20 37 C20 28 19 21 18 14" fill="none" stroke="#fff8ef" stroke-width="1.8" stroke-linecap="round" />
+            <!-- 麦粒：左右交错 -->
+            <g fill="#fff8ef">
+              <path d="M18 15 C13 14 11 11 11 8 C15 8 18 10 18 15 Z" />
+              <path d="M18 15 C23 14 25 11 25 8 C21 8 18 10 18 15 Z" />
+              <path d="M18 21 C13 20 11 17 11 14 C15 14 18 16 18 21 Z" />
+              <path d="M18 21 C23 20 25 17 25 14 C21 14 18 16 18 21 Z" />
+              <path d="M19 27 C14 26 12 23 12 20 C16 20 19 22 19 27 Z" />
+              <path d="M19 27 C24 26 26 23 26 20 C22 20 19 22 19 27 Z" />
             </g>
-            <path d="M15.5 33 Q22 37.5 28.5 33" fill="none" stroke="#fff8ef" stroke-width="1.7" stroke-linecap="round" opacity="0.75" />
+            <!-- 麦芒 -->
+            <path d="M18 9 L18 4 M14 11 L12 7 M22 11 L24 7" fill="none" stroke="#fff8ef" stroke-width="1.1" stroke-linecap="round" opacity="0.85" />
+            <!-- 叶片 -->
+            <path d="M20 32 C25 30 29 31 31 34 C27 35 23 35 20 32 Z" fill="#fff8ef" opacity="0.9" />
           </svg>
           <span class="brand-text">
             暖麦笔记
