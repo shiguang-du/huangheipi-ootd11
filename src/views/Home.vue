@@ -2,7 +2,7 @@
   <div class="container">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="rule"></span>ISSUE 01 · 黄黑皮学生党特辑</p>
+        <p class="eyebrow"><span class="rule"></span>ISSUE 01 · 暖麦笔记特辑</p>
         <h1>穿对颜色，<br /><em>比“变白”更靠谱</em></h1>
         <p class="lead">
           不追高价、不制造焦虑。按上课、日常、出游、约会找得到能直接照着穿的方案，

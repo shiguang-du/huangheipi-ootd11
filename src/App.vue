@@ -3,10 +3,25 @@
     <header class="site-header">
       <div class="header-inner">
         <RouterLink to="/" class="brand">
-          <span class="brand-mark">暖</span>
+          <svg class="brand-logo" viewBox="0 0 44 44" role="img" aria-label="暖麦笔记">
+            <defs>
+              <linearGradient id="brandWarm" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#eac08f" />
+                <stop offset="52%" stop-color="#c9885b" />
+                <stop offset="100%" stop-color="#8f5539" />
+              </linearGradient>
+            </defs>
+            <rect width="44" height="44" rx="13" fill="url(#brandWarm)" />
+            <path d="M6 12 Q13 4 25 4" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.32" stroke-linecap="round" />
+            <g fill="none" stroke="#fff8ef" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19 V16 A3 3 0 1 1 26 13" />
+              <path d="M22 19 L10.5 27 Q9.6 27.7 10.7 28.4 L33.3 28.4 Q34.4 27.7 33.5 27 Z" />
+            </g>
+            <path d="M15.5 33 Q22 37.5 28.5 33" fill="none" stroke="#fff8ef" stroke-width="1.7" stroke-linecap="round" opacity="0.75" />
+          </svg>
           <span class="brand-text">
-            黄黑皮学生党
-            <small>STYLING NOTES · 平价穿搭美妆</small>
+            暖麦笔记
+            <small>WHEAT SKIN NOTES · 平价穿搭美妆</small>
           </span>
         </RouterLink>
 

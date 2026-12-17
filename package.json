@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "黄黑皮学生党平价穿搭美妆好物助手 - Vue3 + Express + SQLite 全栈项目",
+  "description": "暖麦笔记 · 小麦肤色平价穿搭美妆好物助手 - Vue3 + Express + SQLite 全栈项目",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

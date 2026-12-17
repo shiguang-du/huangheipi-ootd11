@@ -31,7 +31,7 @@ router.beforeEach((to, from, next) => {
   if (to.meta.requiresAdmin && !userStore.isAdmin) {
     return next({ name: 'home' })
   }
-  document.title = `${to.meta.title || '首页'} · 黄黑皮学生党穿搭美妆助手`
+  document.title = `${to.meta.title || '首页'} · 暖麦笔记`
   next()
 })
 
