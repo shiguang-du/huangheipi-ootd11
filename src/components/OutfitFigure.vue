@@ -67,6 +67,10 @@
         <path d="M124 152 L114 244 Q112 252 120 254 L128 252 L134 158 Z" :fill="shade(skin, -0.06)" />
         <path d="M176 152 L186 244 Q188 252 180 254 L172 252 L166 158 Z" :fill="shade(skin, -0.06)" />
 
+        <!-- 腿（先画，由下装盖住上段） -->
+        <path d="M126 250 L146 250 L144 420 L128 420 Z" :fill="shade(skin, -0.05)" />
+        <path d="M154 250 L174 250 L172 420 L156 420 Z" :fill="shade(skin, -0.05)" />
+
         <!-- 外套 -->
         <template v-if="outer">
           <path d="M124 146 Q150 138 176 146 L184 158 L180 252 Q150 260 120 252 L116 158 Z" fill="url(#figOuter)" />
@@ -127,10 +131,6 @@
           <path d="M124 254 L148 254 L146 400 L126 400 Z" fill="#e0d3c0" />
           <path d="M152 254 L176 254 L174 400 L154 400 Z" fill="#e0d3c0" />
         </template>
-
-        <!-- 腿 -->
-        <path d="M126 336 L146 336 L144 420 L128 420 Z" :fill="shade(skin, -0.05)" />
-        <path d="M154 336 L174 336 L172 420 L156 420 Z" :fill="shade(skin, -0.05)" />
 
         <!-- 鞋 -->
         <template v-if="shoes">
