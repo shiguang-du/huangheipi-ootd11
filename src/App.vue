@@ -15,6 +15,7 @@
           <RouterLink to="/looks" @click="menuOpen = false">搭配方案</RouterLink>
           <RouterLink to="/items" @click="menuOpen = false">平价好物</RouterLink>
           <RouterLink to="/mix" @click="menuOpen = false">自由搭配</RouterLink>
+          <RouterLink to="/creators" @click="menuOpen = false">B站灵感</RouterLink>
           <RouterLink v-if="userStore.isLogin" to="/saved" @click="menuOpen = false">我的收藏</RouterLink>
           <RouterLink v-if="userStore.isLogin" to="/profile" @click="menuOpen = false">个人中心</RouterLink>
           <RouterLink v-if="userStore.isAdmin" to="/admin" @click="menuOpen = false">管理后台</RouterLink>

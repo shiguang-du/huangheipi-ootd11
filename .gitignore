@@ -1,6 +1,5 @@
 node_modules/
-dist/
-dist-check/
+dist*/
 .env
 .env.local
 .env.*.local

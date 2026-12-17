@@ -2,7 +2,7 @@
   <div class="container">
     <div class="page-head">
       <h1>自由搭配一日穿搭</h1>
-      <p>从衣橱里挑上衣、下装、外套、鞋、配饰、包和耳机，实时拼出整套，自动算预算和黄黑皮友好度。</p>
+      <p>从衣橱里挑上衣、下装、外套、鞋、配饰、包和耳机，实时看上身效果，自动算预算和黄黑皮友好度。</p>
     </div>
 
     <div class="card filters" style="justify-content: space-between;">
@@ -53,15 +53,18 @@
       <section>
         <div class="card panel">
           <h2>今日搭配预览</h2>
-          <div class="preview-board">
-            <div v-for="k in kinds" :key="k.key" class="preview-slot" :class="'slot-' + k.key">
-              <template v-if="selected[k.key]">
-                <WardrobeIcon :art="selected[k.key].art" :color="selected[k.key].color_hex" :size="76" :label="selected[k.key].name" :image-id="selected[k.key].id" />
-                <span class="slot-label">{{ selected[k.key].name }}</span>
-              </template>
-              <template v-else>
-                <div class="slot-empty">{{ k.label }}待选</div>
-              </template>
+          <div class="tryon-row">
+            <OutfitFigure :selected="selected" />
+            <div class="preview-board">
+              <div v-for="k in kinds" :key="k.key" class="preview-slot" :class="'slot-' + k.key">
+                <template v-if="selected[k.key]">
+                  <WardrobeIcon :art="selected[k.key].art" :color="selected[k.key].color_hex" :size="76" :label="selected[k.key].name" :image-id="selected[k.key].id" />
+                  <span class="slot-label">{{ selected[k.key].name }}</span>
+                </template>
+                <template v-else>
+                  <div class="slot-empty">{{ k.label }}待选</div>
+                </template>
+              </div>
             </div>
           </div>
 
@@ -157,6 +160,7 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import api from '../api'
 import WardrobeIcon from '../components/WardrobeIcon.vue'
+import OutfitFigure from '../components/OutfitFigure.vue'
 import { useUserStore } from '../stores/user'
 import { showToast, errMessage, scenes, seasons } from '../utils'
 
@@ -330,6 +334,7 @@ onMounted(async () => {
 .wardrobe-item strong { font-size: 12px; line-height: 1.3; }
 .wardrobe-item .chip { font-size: 11px; padding: 1px 7px; }
 .wardrobe-item .price { color: var(--accent-dark); font-weight: 800; font-size: 13px; }
+.tryon-row { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: stretch; }
 .preview-board {
   position: relative; height: 330px; border-radius: 12px; overflow: hidden;
   background: radial-gradient(circle at 50% 30%, #fffdf8, #f1e8da);
@@ -358,6 +363,6 @@ onMounted(async () => {
 .feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 70px; align-items: center; }
 .feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
-@media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tryon-row { grid-template-columns: 200px 1fr; } }
+@media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } .tryon-row { grid-template-columns: 1fr; } }
 </style>
