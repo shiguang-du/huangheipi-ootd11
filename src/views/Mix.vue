@@ -49,9 +49,8 @@
         <p v-if="!filteredWardrobe.length" class="empty" style="padding: 20px;">这个条件下暂时没有单品，换个场景看看。</p>
       </section>
 
-      <!-- 右：预览与分析 -->
-      <section>
-        <div class="card panel">
+      <!-- 右：预览 -->
+      <section class="card panel">
           <h2>今日搭配预览</h2>
           <div class="tryon-row">
             <OutfitFigure :selected="selected" />
@@ -79,8 +78,10 @@
             </div>
             <div class="friendly-bar"><span :style="{ width: (friendly / 5 * 100) + '%' }"></span></div>
           </div>
-        </div>
+      </section>
+    </div>
 
+    <div class="mix-bottom">
         <div class="card panel">
           <h2>这套为什么合适</h2>
           <ul class="reason-list">
@@ -103,7 +104,6 @@
           </button>
           <p v-if="!userStore.isLogin" class="hint">未登录也能随便试穿；登录后可保存和分享。</p>
         </div>
-      </section>
     </div>
 
     <div class="section-title">
@@ -321,6 +321,7 @@ onMounted(async () => {
 
 <style scoped>
 .mix-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+.mix-bottom { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; margin-bottom: 4px; }
 .kind-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
 .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 5px; vertical-align: middle; }
 .wardrobe-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
@@ -363,6 +364,6 @@ onMounted(async () => {
 .feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 70px; align-items: center; }
 .feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
-@media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tryon-row { grid-template-columns: 200px 1fr; } }
+@media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .mix-bottom { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tryon-row { grid-template-columns: 200px 1fr; } }
 @media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } .tryon-row { grid-template-columns: 1fr; } }
 </style>

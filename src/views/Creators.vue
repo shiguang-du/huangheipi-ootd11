@@ -133,15 +133,15 @@ const filtered = computed(() => activeFilter.value === '全部'
 .intro-card { margin-bottom: 18px; }
 .intro-card p { margin: 6px 0 0; font-size: 14px; color: var(--ink-soft); }
 .eyebrow { font-family: var(--serif); font-size: 12px; letter-spacing: 0.14em; color: var(--accent); text-transform: uppercase; }
-.creator-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; }
-.creator-card { display: flex; flex-direction: column; }
+.creator-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+.creator-card { display: flex; flex-direction: column; padding: 22px; }
 .creator-top { display: flex; align-items: flex-start; gap: 12px; }
 .avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fffdf9; font-family: var(--serif); font-size: 18px; flex: none; }
-.creator-top h3 { margin: 2px 0 6px; font-size: 16px; font-weight: 500; }
-.creator-tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.creator-reason { font-size: 13px; line-height: 1.7; color: var(--ink-soft); margin: 14px 0; }
-.creator-highlight { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
-.creator-highlight p { margin: 4px 0 0; font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+.creator-top h3 { margin: 2px 0 8px; font-size: 16px; font-weight: 500; line-height: 1.3; }
+.creator-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.creator-reason { font-size: 13px; line-height: 1.75; color: var(--ink-soft); margin: 16px 0; }
+.creator-highlight { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; }
+.creator-highlight p { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; word-break: break-word; }
 .creator-link { margin-top: auto; text-align: center; }
 .note-card { margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.7; }
 .note-card strong { color: var(--ink); }
@@ -149,6 +149,5 @@ const filtered = computed(() => activeFilter.value === '全部'
 .end-card h3 { margin: 4px 0; font-size: 18px; font-weight: 500; color: var(--paper); }
 .end-card p { margin: 0; font-size: 13px; color: var(--paper-2); }
 .end-card .eyebrow { color: var(--gold); }
-@media (max-width: 1000px) { .creator-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .creator-grid { grid-template-columns: 1fr; } }
+@media (max-width: 780px) { .creator-grid { grid-template-columns: 1fr; } }
 </style>

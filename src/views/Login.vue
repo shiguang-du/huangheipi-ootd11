@@ -17,10 +17,6 @@
         <button class="btn btn-primary" type="submit" :disabled="userStore.loading">登录</button>
       </div>
 
-      <p class="hint">
-        测试账号：<strong>student01 / 123456</strong>（普通用户）<br />
-        管理账号：<strong>admin01 / 123456</strong>（管理员）
-      </p>
       <p style="text-align: center; margin: 16px 0 0;">
         还没有账号？<RouterLink to="/register" style="color: var(--accent-dark); font-weight: 700;">去注册</RouterLink>
       </p>

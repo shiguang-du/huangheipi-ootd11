@@ -11,11 +11,34 @@
       <div class="card stat-card"><strong>{{ overview.items || 0 }}</strong><span>投稿好物</span></div>
     </div>
 
-    <div class="card panel">
-      <h2>改个昵称</h2>
-      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input v-model="newUsername" class="input" style="max-width: 260px;" />
-        <button class="btn btn-primary btn-sm" @click="updateName">保存</button>
+    <div class="profile-card card panel">
+      <div class="profile-head">
+        <div class="profile-avatar">{{ (userStore.user?.username || '我').slice(0, 1).toUpperCase() }}</div>
+        <div class="profile-id">
+          <h2>{{ userStore.user?.username }}</h2>
+          <span>{{ userStore.isAdmin ? '管理员' : '穿搭爱好者' }} · 记录我的平价穿搭灵感</span>
+        </div>
+      </div>
+      <div class="profile-bio">
+        <label>个人介绍</label>
+        <textarea
+          v-model="bio"
+          class="textarea"
+          maxlength="120"
+          placeholder="写一句自我介绍吧，比如：黄黑皮 / 学生党 / 爱收集平价好物～"
+          @blur="saveBio"
+        ></textarea>
+        <div class="bio-foot">
+          <span>{{ bio.length }}/120</span>
+          <button class="btn btn-primary btn-sm" @click="saveBio">{{ bioSaved ? '已保存' : '保存介绍' }}</button>
+        </div>
+      </div>
+      <div class="profile-nick">
+        <label>改个昵称</label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <input v-model="newUsername" class="input" style="max-width: 260px;" />
+          <button class="btn btn-primary btn-sm" @click="updateName">保存</button>
+        </div>
       </div>
     </div>
 
@@ -111,7 +134,21 @@ const userStore = useUserStore()
 const overview = ref({})
 const submissions = ref({ looks: [], items: [] })
 const newUsername = ref('')
+const bio = ref('')
+const bioSaved = ref(false)
 const showLookForm = ref(false)
+
+const bioKey = () => `hh_bio_${userStore.user?.id || userStore.user?.username || 'guest'}`
+function loadBio() {
+  try { bio.value = localStorage.getItem(bioKey()) || '' } catch { bio.value = '' }
+}
+function saveBio() {
+  try {
+    localStorage.setItem(bioKey(), bio.value.trim())
+    bioSaved.value = true
+    setTimeout(() => { bioSaved.value = false }, 1600)
+  } catch { /* 存储不可用时静默 */ }
+}
 const lookEdit = ref({})
 const itemEdit = ref({})
 
@@ -131,6 +168,7 @@ async function load() {
     overview.value = overviewData
     submissions.value = submissionData
     newUsername.value = userStore.user?.username || ''
+    loadBio()
   } catch (error) {
     showToast(errMessage(error))
   }
@@ -201,5 +239,16 @@ onMounted(load)
 <style scoped>
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
 .chip { margin-left: 8px; }
+.profile-card { margin-bottom: 4px; }
+.profile-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.profile-avatar { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(145deg, #e8c491, #b3774b); color: #fffaf2; font-family: var(--serif); font-size: 26px; box-shadow: 0 6px 16px -8px rgba(122, 70, 44, 0.6); }
+.profile-id h2 { margin: 0 0 3px; font-size: 19px; font-weight: 700; }
+.profile-id span { font-size: 12.5px; color: var(--muted); }
+.profile-bio { margin-bottom: 18px; }
+.profile-bio label, .profile-nick label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 6px; }
+.profile-bio .textarea { min-height: 74px; }
+.bio-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.bio-foot span { font-size: 11px; color: var(--muted); }
+.profile-nick { padding-top: 16px; border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
 </style>

@@ -5,6 +5,7 @@
       :class="'visual-' + visualKind"
       :style="visualStyle"
     >
+      <img v-if="photo" class="visual-photo" :src="photo" alt="" loading="lazy" />
       <div class="visual-head">
         <span class="visual-cat">{{ item.category }}</span>
         <span v-if="swatch" class="visual-hex">{{ swatch.toUpperCase() }}</span>
@@ -35,10 +36,12 @@
 <script setup>
 import { computed } from 'vue'
 import { priceLabel } from '../utils'
+import { itemPhoto } from '../data/item-photos'
 
 const props = defineProps({ item: { type: Object, required: true } })
 
 const swatch = computed(() => props.item.color_hex || '')
+const photo = computed(() => itemPhoto(props.item))
 
 const visualKind = computed(() => {
   if (props.item.category === '口红') return 'lip'
@@ -65,9 +68,32 @@ const visualStyle = computed(() => {
   flex-direction: column;
   justify-content: space-between;
   position: relative;
+  overflow: hidden;
   background: linear-gradient(165deg, #f1e9dc 0%, #f8f3ea 100%);
   border-bottom: 1px solid var(--line);
 }
+
+/* 物品实拍图铺底，半透明处理，让色球与文字清晰可读 */
+.visual-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+  filter: saturate(0.85);
+  pointer-events: none;
+}
+.item-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.34) 0%, rgba(255, 253, 249, 0.62) 100%);
+  pointer-events: none;
+}
+
+.visual-head,
+.visual-stage { position: relative; z-index: 1; }
 
 .visual-head {
   display: flex;
@@ -154,11 +180,18 @@ const visualStyle = computed(() => {
   border-top: 1px dashed var(--line);
 }
 
+.card-foot { align-items: baseline; }
+
 .price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
   font-family: var(--serif);
   font-weight: 400;
   font-size: 17px;
+  line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 </style>
