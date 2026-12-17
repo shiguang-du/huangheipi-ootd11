@@ -190,17 +190,19 @@ const visualStyle = computed(() => {
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+  /* Georgia 默认是旧式数字（3/5/6/0 高低错落），强制等高数字让所有数字齐平 */
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
 }
 
-/* 货币符号缩小并抬到与数字中部齐平，数字统一等宽，避免“¥”下沉造成的高低不齐 */
 .price-currency {
   font-size: 12px;
-  align-self: center;
   line-height: 1;
 }
 
 .price-num {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
   letter-spacing: 0.01em;
   line-height: 1;
 }
