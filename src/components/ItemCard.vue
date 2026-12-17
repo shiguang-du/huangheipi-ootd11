@@ -8,7 +8,6 @@
       <img v-if="photo" class="visual-photo" :src="photo" alt="" loading="lazy" />
       <div class="visual-head">
         <span class="visual-cat">{{ item.category }}</span>
-        <span v-if="swatch" class="visual-hex">{{ swatch.toUpperCase() }}</span>
       </div>
       <div class="visual-stage">
         <span v-if="swatch" class="swatch-disc" :style="{ background: swatch }"></span>
@@ -26,7 +25,9 @@
       <p class="reason">{{ item.reason }}</p>
       <p class="avoid">避雷：{{ item.avoid }}</p>
       <div class="card-foot">
-        <strong class="price">{{ priceLabel(item.price_min, item.price_max) }}</strong>
+        <strong class="price">
+          <span class="price-currency">¥</span><span class="price-num">{{ priceDigits(item.price_min, item.price_max) }}</span>
+        </strong>
         <span>@{{ item.author_name }}</span>
       </div>
     </div>
@@ -35,10 +36,14 @@
 
 <script setup>
 import { computed } from 'vue'
-import { priceLabel } from '../utils'
 import { itemPhoto } from '../data/item-photos'
 
 const props = defineProps({ item: { type: Object, required: true } })
+
+function priceDigits(min, max) {
+  if (min === max) return String(min)
+  return `${min}-${max}`
+}
 
 const swatch = computed(() => props.item.color_hex || '')
 const photo = computed(() => itemPhoto(props.item))
@@ -110,13 +115,6 @@ const visualStyle = computed(() => {
   opacity: 0.75;
 }
 
-.visual-hex {
-  font-family: var(--serif);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-}
-
 .visual-stage {
   display: flex;
   align-items: center;
@@ -185,13 +183,25 @@ const visualStyle = computed(() => {
 .price {
   display: inline-flex;
   align-items: baseline;
-  gap: 1px;
+  gap: 2px;
   font-family: var(--serif);
   font-weight: 400;
   font-size: 17px;
   line-height: 1;
   color: var(--ink);
   white-space: nowrap;
+}
+
+/* 货币符号缩小并抬到与数字中部齐平，数字统一等宽，避免“¥”下沉造成的高低不齐 */
+.price-currency {
+  font-size: 12px;
+  align-self: center;
+  line-height: 1;
+}
+
+.price-num {
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 </style>
