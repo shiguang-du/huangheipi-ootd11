@@ -112,26 +112,26 @@
         <ellipse cx="138" cy="330" rx="5" ry="7" fill="rgba(255,255,255,0.12)" />
         <ellipse cx="163" cy="330" rx="5" ry="7" fill="rgba(255,255,255,0.08)" />
 
-        <!-- 手臂：圆柱体 -->
-        <path d="M123 148 L111 234 Q110 243 119 244 L127 240 L133 156 Z" :fill="gurl('skinArmL')" />
-        <path d="M177 148 L189 234 Q190 243 181 244 L173 240 L167 156 Z" :fill="gurl('skinArmR')" />
-        <path d="M121 160 L115 230 M179 160 L185 230" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none" />
-
-        <!-- 上衣袖子：先画，稍后被衣身盖住肩部接缝，共享 topGrad -->
-        <template v-if="top">
-          <path d="M120 146 L105 233 Q104 242 114 243 L124 238 L130 158 Z" :fill="gurl('topGrad')" />
-          <path d="M180 146 L195 233 Q196 242 186 243 L176 238 L170 158 Z" :fill="gurl('topGrad')" />
-          <path d="M118 158 L109 231 M182 158 L191 231" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
-          <path d="M126 160 L120 232 M174 160 L180 232" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
-          <!-- 袖口 -->
-          <path d="M105 234 Q109 240 114 243 L124 238 L123 232 Z" :fill="shade(topColor, -0.26)" />
-          <path d="M195 234 Q191 240 186 243 L176 238 L177 232 Z" :fill="shade(topColor, -0.26)" />
-        </template>
-
-        <!-- 躯干皮肤 -->
+        <!-- 躯干皮肤：先画，让袖子盖在其边缘之上，避免肤色从袖口与衣身之间漏出 -->
         <path d="M116 144 Q150 136 184 144 L180 252 L120 252 Z" :fill="gurl('skinTrunk')" />
         <!-- 锁骨阴影 -->
         <path d="M138 134 Q150 142 162 134 L161 139 Q150 147 139 139 Z" :fill="shade(skin, -0.24)" opacity="0.45" />
+
+        <!-- 手臂：画在袖子之下，宽度略小于袖子，被袖子完整包住，只在袖口下露出手腕 -->
+        <path d="M125 150 L116 232 Q115 240 122 241 L127 238 L132 158 Z" :fill="gurl('skinArmL')" />
+        <path d="M175 150 L184 232 Q185 240 178 241 L173 238 L168 158 Z" :fill="gurl('skinArmR')" />
+        <path d="M123 162 L119 228 M177 162 L181 228" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none" />
+
+        <!-- 上衣袖子：盖住手臂与躯干边缘，宽松合身；随后衣身盖住肩部接缝 -->
+        <template v-if="top">
+          <path d="M119 146 L106 232 Q105 242 115 243 L125 238 L134 158 Z" :fill="gurl('topGrad')" />
+          <path d="M181 146 L194 232 Q195 242 185 243 L175 238 L166 158 Z" :fill="gurl('topGrad')" />
+          <path d="M117 158 L110 230 M183 158 L190 230" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+          <path d="M126 160 L121 232 M174 160 L179 232" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
+          <!-- 袖口 -->
+          <path d="M106 233 Q110 240 115 243 L125 238 L124 232 Z" :fill="shade(topColor, -0.26)" />
+          <path d="M194 233 Q190 240 185 243 L175 238 L176 232 Z" :fill="shade(topColor, -0.26)" />
+        </template>
 
         <!-- 脖子 -->
         <path d="M140 114 L160 114 L162 148 Q150 157 138 148 Z" :fill="gurl('skinNeck')" />

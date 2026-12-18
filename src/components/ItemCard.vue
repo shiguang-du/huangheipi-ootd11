@@ -1,6 +1,6 @@
 <template>
   <div class="card item-card">
-    <div class="item-visual" :style="visualStyle">
+    <div class="item-visual">
       <WardrobeIcon
         class="product-art"
         :art="art"
@@ -43,17 +43,6 @@ function priceDigits(min, max) {
 
 const swatch = computed(() => props.item.color_hex || '')
 const art = computed(() => itemArt(props.item))
-
-// 干净底色：只用极淡的同色晕染，绝不再铺杂乱实拍照片
-const visualStyle = computed(() => {
-  const hex = swatch.value
-  if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
-    return {
-      background: `linear-gradient(160deg, ${hex}1f 0%, #fffdf9 62%, #faf6ee 100%)`
-    }
-  }
-  return {}
-})
 </script>
 
 <style scoped>
