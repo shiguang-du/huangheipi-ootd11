@@ -2,10 +2,6 @@
   <div class="wardrobe-visual" :style="{ width: size + 'px', height: size + 'px' }">
     <svg :width="size" :height="size" viewBox="0 0 100 100" role="img" :aria-label="label">
       <defs>
-        <radialGradient :id="uid + '-bg'" cx="50%" cy="42%" r="68%">
-          <stop offset="0%" stop-color="#fffdf9" />
-          <stop offset="100%" stop-color="#f1e9dc" />
-        </radialGradient>
         <linearGradient :id="uid + '-body'" x1="18%" y1="8%" x2="86%" y2="94%">
           <stop offset="0%" :stop-color="light" />
           <stop offset="52%" :stop-color="color" />
@@ -18,9 +14,7 @@
         </linearGradient>
       </defs>
 
-      <!-- 干净背景 -->
-      <rect x="2" y="2" width="96" height="96" rx="16" :fill="`url(#${uid}-bg)`" />
-
+      <!-- 无背景板：物体直接浮在卡片柔和背景上 -->
       <g :fill="`url(#${uid}-body)`" stroke="rgba(0,0,0,0.16)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
         <!-- ===== 上衣 ===== -->
         <template v-if="art === 'top-tee'">
@@ -254,9 +248,6 @@ const dark = computed(() => shade(props.color, -0.24))
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  border-radius: 12px;
   flex: none;
-  background: #f7f2ea;
 }
 </style>

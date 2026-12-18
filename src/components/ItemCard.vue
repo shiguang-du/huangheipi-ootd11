@@ -56,12 +56,30 @@ const art = computed(() => itemArt(props.item))
   gap: 6px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(160deg, #f4ede1 0%, #fffdf9 62%, #faf6ee 100%);
+  /* 柔和虚化的径向光晕：中心透亮、四周自然消散，没有硬边方块 */
+  background: radial-gradient(ellipse 70% 62% at 50% 44%, #fffefa 0%, #faf5ec 48%, #f3ebdd 100%);
   border-bottom: 1px solid var(--line);
 }
 
+/* 物体后方的虚化光斑，制造柔和的景深，不再是方块底 */
+.item-visual::before {
+  content: '';
+  position: absolute;
+  width: 150px;
+  height: 110px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -58%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 72%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
 .product-art {
-  filter: drop-shadow(0 10px 12px rgba(60, 44, 30, 0.16));
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 8px 10px rgba(60, 44, 30, 0.14));
 }
 
 .swatch-name {
