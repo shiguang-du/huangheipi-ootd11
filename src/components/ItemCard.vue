@@ -1,19 +1,14 @@
 <template>
   <div class="card item-card">
-    <div
-      class="item-visual"
-      :class="'visual-' + visualKind"
-      :style="visualStyle"
-    >
-      <img v-if="photo" class="visual-photo" :src="photo" alt="" loading="lazy" />
-      <div class="visual-head">
-        <span class="visual-cat">{{ item.category }}</span>
-      </div>
-      <div class="visual-stage">
-        <span v-if="swatch" class="swatch-disc" :style="{ background: swatch }"></span>
-        <span v-if="swatch" class="swatch-name">{{ item.color_name || '参考色' }}</span>
-        <span v-else class="visual-word">{{ item.category }}</span>
-      </div>
+    <div class="item-visual" :style="visualStyle">
+      <WardrobeIcon
+        class="product-art"
+        :art="art"
+        :color="swatch || '#c9b9a4'"
+        :label="item.name"
+        :size="104"
+      />
+      <span v-if="swatch" class="swatch-name">{{ item.color_name || '参考色' }}</span>
     </div>
     <div class="card-body">
       <div class="chips">
@@ -36,7 +31,8 @@
 
 <script setup>
 import { computed } from 'vue'
-import { itemPhoto } from '../data/item-photos'
+import WardrobeIcon from './WardrobeIcon.vue'
+import { itemArt } from '../data/item-photos'
 
 const props = defineProps({ item: { type: Object, required: true } })
 
@@ -46,19 +42,14 @@ function priceDigits(min, max) {
 }
 
 const swatch = computed(() => props.item.color_hex || '')
-const photo = computed(() => itemPhoto(props.item))
+const art = computed(() => itemArt(props.item))
 
-const visualKind = computed(() => {
-  if (props.item.category === '口红') return 'lip'
-  if (props.item.category === '底妆') return 'base'
-  return 'other'
-})
-
+// 干净底色：只用极淡的同色晕染，绝不再铺杂乱实拍照片
 const visualStyle = computed(() => {
   const hex = swatch.value
   if (hex && /^#[0-9a-f]{6}$/i.test(hex)) {
     return {
-      background: `linear-gradient(165deg, ${hex}30 0%, ${hex}14 52%, #f8f3ea 100%)`
+      background: `linear-gradient(160deg, ${hex}1f 0%, #fffdf9 62%, #faf6ee 100%)`
     }
   }
   return {}
@@ -67,97 +58,29 @@ const visualStyle = computed(() => {
 
 <style scoped>
 .item-visual {
-  height: 132px;
-  padding: 13px 16px 15px;
+  height: 158px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   position: relative;
   overflow: hidden;
-  background: linear-gradient(165deg, #f1e9dc 0%, #f8f3ea 100%);
+  background: linear-gradient(160deg, #f4ede1 0%, #fffdf9 62%, #faf6ee 100%);
   border-bottom: 1px solid var(--line);
 }
 
-/* 物品实拍图铺底，半透明处理，让色球与文字清晰可读 */
-.visual-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.3;
-  filter: saturate(0.85);
-  pointer-events: none;
-}
-.item-visual::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 253, 249, 0.34) 0%, rgba(255, 253, 249, 0.62) 100%);
-  pointer-events: none;
-}
-
-.visual-head,
-.visual-stage { position: relative; z-index: 1; }
-
-.visual-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.visual-cat {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  color: var(--ink-soft);
-  opacity: 0.75;
-}
-
-.visual-stage {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.swatch-disc {
-  position: relative;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  box-shadow:
-    inset 0 -7px 12px rgba(0, 0, 0, 0.16),
-    inset 0 4px 8px rgba(255, 255, 255, 0.32),
-    0 5px 12px -5px rgba(36, 28, 22, 0.45);
-}
-
-.swatch-disc::after {
-  content: '';
-  position: absolute;
-  left: 22%;
-  top: 16%;
-  width: 28%;
-  height: 17%;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
-  transform: rotate(-24deg);
+.product-art {
+  filter: drop-shadow(0 10px 12px rgba(60, 44, 30, 0.16));
 }
 
 .swatch-name {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.02em;
   color: var(--ink);
   line-height: 1.35;
-}
-
-.visual-word {
-  font-family: var(--serif);
-  font-size: 24px;
-  letter-spacing: 0.12em;
-  color: rgba(74, 60, 49, 0.42);
 }
 
 .card-body { padding: 16px 18px 18px; }
