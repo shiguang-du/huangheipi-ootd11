@@ -46,40 +46,27 @@ const art = computed(() => itemArt(props.item))
 </script>
 
 <style scoped>
+/* 整张卡片统一背景：图片区与信息区同色，无分界线、无垫底方块 */
+.item-card {
+  background: var(--card);
+}
+
 .item-visual {
-  height: 158px;
-  padding: 14px 16px 14px;
+  height: 150px;
+  padding: 14px 16px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 6px;
   position: relative;
-  overflow: hidden;
-  /* 柔和虚化的径向光晕：中心透亮、四周自然消散，没有硬边方块 */
-  background: radial-gradient(ellipse 70% 62% at 50% 44%, #fffefa 0%, #faf5ec 48%, #f3ebdd 100%);
-  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  border-bottom: none;
 }
 
-/* 物体后方的虚化光斑，制造柔和的景深，不再是方块底 */
-.item-visual::before {
-  content: '';
-  position: absolute;
-  width: 150px;
-  height: 110px;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -58%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 72%);
-  filter: blur(6px);
-  pointer-events: none;
-}
-
+/* 物体直接浮在统一背景上，仅保留极淡投影体现立体感 */
 .product-art {
-  position: relative;
-  z-index: 1;
-  filter: drop-shadow(0 8px 10px rgba(60, 44, 30, 0.14));
+  filter: drop-shadow(0 7px 9px rgba(60, 44, 30, 0.12));
 }
 
 .swatch-name {

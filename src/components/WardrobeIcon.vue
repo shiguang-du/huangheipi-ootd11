@@ -14,7 +14,7 @@
         </linearGradient>
       </defs>
 
-      <!-- 无背景板：物体直接浮在卡片柔和背景上 -->
+      <!-- 无背景板：物体直接浮在卡片统一背景上 -->
       <g :fill="`url(#${uid}-body)`" stroke="rgba(0,0,0,0.16)" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">
         <!-- ===== 上衣 ===== -->
         <template v-if="art === 'top-tee'">
