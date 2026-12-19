@@ -2,17 +2,17 @@
   <div class="figure-wrap">
     <svg viewBox="0 0 300 470" class="figure" role="img" aria-label="所选单品的立体上身效果">
       <defs>
-        <radialGradient :id="gid('figBg')" cx="50%" cy="30%" r="80%">
+        <radialGradient :id="gid('figBg')" cx="50%" cy="28%" r="82%">
           <stop offset="0%" stop-color="#fffdf9" />
-          <stop offset="100%" stop-color="#ece0ce" />
+          <stop offset="100%" stop-color="#efe4d2" />
         </radialGradient>
         <radialGradient :id="gid('figFloor')" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#b9a68e" stop-opacity="0.55" />
+          <stop offset="0%" stop-color="#b9a68e" stop-opacity="0.5" />
           <stop offset="100%" stop-color="#b9a68e" stop-opacity="0" />
         </radialGradient>
 
-        <!-- 皮肤：圆柱式横向明暗，塑造体积 -->
-        <linearGradient :id="gid('skinTrunk')" gradientUnits="userSpaceOnUse" x1="112" y1="0" x2="188" y2="0">
+        <!-- 皮肤：横向圆柱明暗，塑造体积 -->
+        <linearGradient :id="gid('skinTrunk')" gradientUnits="userSpaceOnUse" x1="114" y1="0" x2="186" y2="0">
           <stop offset="0%" :stop-color="shade(skin, -0.2)" />
           <stop offset="24%" :stop-color="shade(skin, 0.12)" />
           <stop offset="52%" :stop-color="skin" />
@@ -44,19 +44,20 @@
           <stop offset="100%" :stop-color="shade(skin, -0.2)" />
         </linearGradient>
 
-        <!-- 脸：径向受光，左上亮 -->
-        <radialGradient :id="gid('faceGrad')" gradientUnits="userSpaceOnUse" cx="139" cy="74" r="52">
-          <stop offset="0%" :stop-color="shade(skin, 0.2)" />
+        <!-- 脸：左上受光的柔和径向 -->
+        <radialGradient :id="gid('faceGrad')" gradientUnits="userSpaceOnUse" cx="140" cy="78" r="56">
+          <stop offset="0%" :stop-color="shade(skin, 0.22)" />
           <stop offset="55%" :stop-color="skin" />
-          <stop offset="100%" :stop-color="shade(skin, -0.24)" />
+          <stop offset="100%" :stop-color="shade(skin, -0.26)" />
         </radialGradient>
-        <linearGradient :id="gid('hairGrad')" gradientUnits="userSpaceOnUse" x1="106" y1="40" x2="196" y2="180">
-          <stop offset="0%" :stop-color="shade(hair, 0.4)" />
-          <stop offset="40%" :stop-color="shade(hair, 0.14)" />
-          <stop offset="100%" :stop-color="shade(hair, -0.25)" />
+        <!-- 头发：偏分方向的斜向光泽 -->
+        <linearGradient :id="gid('hairGrad')" gradientUnits="userSpaceOnUse" x1="108" y1="36" x2="196" y2="176">
+          <stop offset="0%" :stop-color="shade(hair, 0.46)" />
+          <stop offset="42%" :stop-color="shade(hair, 0.14)" />
+          <stop offset="100%" :stop-color="shade(hair, -0.28)" />
         </linearGradient>
 
-        <!-- 衣服：躯干与袖子共享同一横向坐标系，明暗连续，模拟立体 -->
+        <!-- 衣服：躯干与袖子共享横向坐标，明暗连续 -->
         <linearGradient :id="gid('topGrad')" gradientUnits="userSpaceOnUse" x1="104" y1="0" x2="196" y2="0">
           <stop offset="0%" :stop-color="shade(topColor, -0.3)" />
           <stop offset="22%" :stop-color="shade(topColor, 0.16)" />
@@ -83,7 +84,7 @@
 
       <!-- 影棚背景与地面 -->
       <rect x="8" y="8" width="284" height="454" rx="22" :fill="gurl('figBg')" />
-      <ellipse cx="150" cy="438" rx="78" ry="14" :fill="gurl('figFloor')" />
+      <ellipse cx="150" cy="438" rx="76" ry="13" :fill="gurl('figFloor')" />
 
       <!-- 双肩包：包体在身后 -->
       <g v-if="bagType === 'backpack'">
@@ -94,91 +95,97 @@
       </g>
 
       <g class="figure-layer">
-        <!-- 后层头发：实心波波头（Bob）整体轮廓，无内侧发绺 -->
-        <path d="M150 26 C113 26 100 52 100 88 C100 120 104 142 118 152 Q150 163 182 152 C196 142 200 120 200 88 C200 52 187 26 150 26 Z" :fill="gurl('hairGrad')" />
-        <!-- 发尾两侧柔和内扣高光 -->
-        <path d="M112 142 Q120 153 130 150 M188 142 Q180 153 170 150" fill="none" :stroke="shade(hair, 0.34)" stroke-width="1.6" opacity="0.45" stroke-linecap="round" />
+        <!-- 后层头发：偏分及肩波波头，实心轮廓 + 发尾层次，无脸侧竖绺 -->
+        <path d="M150 28 C115 28 101 52 101 88 C101 120 105 148 115 168 Q121 177 129 171 Q150 180 171 171 Q179 177 185 168 C195 148 199 120 199 88 C199 52 185 28 150 28 Z" :fill="gurl('hairGrad')" />
+        <!-- 发尾内侧柔和暗部与高光，横向弧线不触及脸侧 -->
+        <path d="M116 158 Q123 172 134 170 M184 158 Q177 172 166 170" fill="none" :stroke="shade(hair, -0.16)" stroke-width="2" opacity="0.45" stroke-linecap="round" />
+        <path d="M118 152 Q125 166 135 164 M182 152 Q175 166 165 164" fill="none" :stroke="shade(hair, 0.36)" stroke-width="1.5" opacity="0.4" stroke-linecap="round" />
+        <!-- 头顶左侧光泽 -->
+        <path d="M114 74 C118 50 134 37 151 37 C139 44 127 56 123 78 Z" :fill="shade(hair, 0.5)" opacity="0.22" />
+        <!-- 右侧暗部 -->
+        <path d="M186 76 C190 116 186 148 176 166 C184 146 187 116 182 80 Z" :fill="shade(hair, -0.24)" opacity="0.3" />
 
-        <!-- 连帽衫兜帽：放下，堆在肩颈后 -->
+        <!-- 连帽衫兜帽：放下堆在肩颈后 -->
         <template v-if="hoodItem">
           <path d="M112 153 Q107 126 128 123 Q150 117 172 123 Q193 126 188 153 Q168 143 150 143 Q132 143 112 153 Z" :fill="shade(hoodColor, -0.32)" />
           <path d="M119 150 Q115 130 132 128 Q150 123 168 128 Q185 130 181 150 Q166 141 150 141 Q134 141 119 150 Z" :fill="shade(hoodColor, -0.12)" />
         </template>
 
-        <!-- 腿：圆柱渐变 + 高光 + 内侧阴影 -->
+        <!-- 腿：圆柱渐变 + 高光 + 膝盖 -->
         <path d="M127 246 L149 246 L146 412 L131 412 Z" :fill="gurl('skinLegL')" />
         <path d="M151 246 L173 246 L169 412 L154 412 Z" :fill="gurl('skinLegR')" />
         <path d="M134 258 L133 405 M162 258 L163 405" stroke="rgba(255,255,255,0.16)" stroke-width="2.4" fill="none" />
         <path d="M147 258 L147 406" stroke="rgba(0,0,0,0.06)" stroke-width="2" />
-        <!-- 膝盖高光 -->
         <ellipse cx="138" cy="330" rx="5" ry="7" fill="rgba(255,255,255,0.12)" />
         <ellipse cx="163" cy="330" rx="5" ry="7" fill="rgba(255,255,255,0.08)" />
 
-        <!-- 躯干皮肤：先画，让袖子盖在其边缘之上，避免肤色从袖口与衣身之间漏出 -->
+        <!-- 躯干皮肤 -->
         <path d="M116 144 Q150 136 184 144 L180 252 L120 252 Z" :fill="gurl('skinTrunk')" />
-        <!-- 锁骨阴影 -->
         <path d="M138 134 Q150 142 162 134 L161 139 Q150 147 139 139 Z" :fill="shade(skin, -0.24)" opacity="0.45" />
 
-        <!-- 手臂：画在袖子之下，宽度略小于袖子，被袖子完整包住，只在袖口下露出手腕 -->
+        <!-- 手臂：在袖下，袖口处露手腕 -->
         <path d="M125 150 L116 232 Q115 240 122 241 L127 238 L132 158 Z" :fill="gurl('skinArmL')" />
         <path d="M175 150 L184 232 Q185 240 178 241 L173 238 L168 158 Z" :fill="gurl('skinArmR')" />
         <path d="M123 162 L119 228 M177 162 L181 228" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none" />
 
-        <!-- 上衣袖子：盖住手臂与躯干边缘，宽松合身；随后衣身盖住肩部接缝 -->
+        <!-- 上衣袖子：自然垂坠，盖住手臂 -->
         <template v-if="top">
-          <path d="M119 146 L106 232 Q105 242 115 243 L125 238 L134 158 Z" :fill="gurl('topGrad')" />
-          <path d="M181 146 L194 232 Q195 242 185 243 L175 238 L166 158 Z" :fill="gurl('topGrad')" />
-          <path d="M117 158 L110 230 M183 158 L190 230" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
-          <path d="M126 160 L121 232 M174 160 L179 232" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
-          <!-- 袖口 -->
-          <path d="M106 233 Q110 240 115 243 L125 238 L124 232 Z" :fill="shade(topColor, -0.26)" />
-          <path d="M194 233 Q190 240 185 243 L175 238 L176 232 Z" :fill="shade(topColor, -0.26)" />
+          <path d="M120 148 L107 231 Q106 241 116 242 L125 237 L134 158 Z" :fill="gurl('topGrad')" />
+          <path d="M180 148 L193 231 Q194 241 184 242 L175 237 L166 158 Z" :fill="gurl('topGrad')" />
+          <path d="M118 160 L111 229 M182 160 L189 229" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+          <path d="M127 160 L122 231 M173 160 L178 231" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
+          <path d="M107 232 Q111 239 116 242 L125 237 L124 231 Z" :fill="shade(topColor, -0.26)" />
+          <path d="M193 232 Q189 239 184 242 L175 237 L176 231 Z" :fill="shade(topColor, -0.26)" />
         </template>
+
+        <!-- 手：袖口下自然露出，圆润贴合 -->
+        <path d="M115 241 Q111 247 112 255 Q113 261 118 260 Q122 259 123 251 L123 242 Z" :fill="gurl('skinArmL')" />
+        <path d="M185 241 Q189 247 188 255 Q187 261 182 260 Q178 259 177 251 L177 242 Z" :fill="gurl('skinArmR')" />
 
         <!-- 脖子 -->
         <path d="M140 114 L160 114 L162 148 Q150 157 138 148 Z" :fill="gurl('skinNeck')" />
         <path d="M140 114 Q150 124 160 114 L160 122 Q150 132 140 122 Z" :fill="shade(skin, -0.28)" opacity="0.4" />
-        <!-- 脖子在下颌下的投影 -->
         <path d="M141 120 Q150 130 159 120 L159 125 Q150 135 141 125 Z" :fill="shade(skin, -0.34)" opacity="0.32" />
 
         <!-- 头：耳、脸、五官 -->
-        <ellipse cx="120" cy="96" rx="5.5" ry="9" :fill="shade(skin, -0.08)" />
-        <ellipse cx="180" cy="96" rx="5.5" ry="9" :fill="shade(skin, -0.14)" />
-        <path d="M150 48 C131 48 119 64 119 86 C119 106 132 120 150 125 C168 120 181 106 181 86 C181 64 169 48 150 48 Z" :fill="gurl('faceGrad')" />
-        <!-- 右侧脸颊阴影塑造立体 -->
-        <path d="M170 66 C179 76 179 100 166 114 C175 104 175 78 166 66 Z" :fill="shade(skin, -0.2)" opacity="0.35" />
-        <path d="M132 108 Q150 120 168 108 Q160 122 150 123 Q140 122 132 108 Z" :fill="shade(skin, -0.2)" opacity="0.28" />
+        <ellipse cx="120" cy="98" rx="5" ry="8.5" :fill="shade(skin, -0.08)" />
+        <ellipse cx="180" cy="98" rx="5" ry="8.5" :fill="shade(skin, -0.14)" />
+        <path d="M150 52 C133 52 123 66 123 86 C123 104 131 120 150 130 C169 120 177 104 177 86 C177 66 167 52 150 52 Z" :fill="gurl('faceGrad')" />
+        <!-- 右侧颊部与下颌阴影塑立体 -->
+        <path d="M168 64 C176 76 175 100 163 115 C171 105 171 78 164 64 Z" :fill="shade(skin, -0.2)" opacity="0.32" />
+        <path d="M133 110 Q150 124 167 110 Q160 124 150 126 Q140 124 133 110 Z" :fill="shade(skin, -0.2)" opacity="0.24" />
 
-        <!-- 前发：柔和中分刘海，紧贴额头，弧度自然（无垂落发绺） -->
-        <path d="M119 86 C115 54 132 38 150 38 C168 38 185 54 181 86 C177 68 168 60 158 63 C154 64 151 68 150 72 C149 68 146 64 142 63 C132 60 123 68 119 86 Z" :fill="gurl('hairGrad')" />
-        <!-- 刘海柔和高光与发丝纹理 -->
-        <path d="M124 74 Q132 56 147 56 M153 56 Q168 56 176 74" fill="none" :stroke="shade(hair, 0.42)" stroke-width="1.7" opacity="0.42" stroke-linecap="round" />
-        <path d="M137 53 Q150 48 163 53" fill="none" :stroke="shade(hair, 0.5)" stroke-width="1.4" opacity="0.36" stroke-linecap="round" />
+        <!-- 前发：偏分刘海，左侧饱满、右侧露出额头，下缘斜向上不压眉 -->
+        <path d="M118 94 C112 48 134 30 157 33 C176 35 187 55 178 80 C168 60 152 55 138 66 C130 73 124 84 118 94 Z" :fill="gurl('hairGrad')" />
+        <!-- 仅头顶一处极淡高光，额头不叠加发丝线 -->
+        <path d="M140 47 Q151 42 162 47" fill="none" :stroke="shade(hair, 0.44)" stroke-width="1.4" opacity="0.26" stroke-linecap="round" />
 
-        <!-- 眉毛 -->
-        <path d="M130 82 Q137 78 144 82 M156 82 Q163 78 170 82" fill="none" :stroke="shade(hair, 0.15)" stroke-width="2" stroke-linecap="round" />
-        <!-- 眼：眼白 + 虹膜 + 瞳孔 + 高光 + 上眼睑 -->
-        <path d="M130 94 Q136 89 143 94 Q136 99 130 94 Z" fill="#fbf5ee" />
-        <path d="M157 94 Q164 89 170 94 Q164 99 157 94 Z" fill="#fbf5ee" />
-        <circle cx="136.5" cy="94" r="3.2" fill="#5b3b2b" />
-        <circle cx="163.5" cy="94" r="3.2" fill="#5b3b2b" />
-        <circle cx="136.5" cy="94" r="1.5" fill="#241812" />
-        <circle cx="163.5" cy="94" r="1.5" fill="#241812" />
-        <circle cx="137.8" cy="92.8" r="1.1" fill="#ffffff" />
-        <circle cx="164.8" cy="92.8" r="1.1" fill="#ffffff" />
-        <path d="M130 93 Q136 88 143 93 M157 93 Q164 88 170 93" fill="none" :stroke="shade(hair, 0.05)" stroke-width="1.4" stroke-linecap="round" />
-        <path d="M132 95 Q136 97 141 95 M159 95 Q164 97 168 95" fill="none" :stroke="shade(skin, -0.2)" stroke-width="0.8" opacity="0.5" />
-        <!-- 鼻：鼻梁高光 + 鼻头阴影 + 鼻孔 -->
-        <path d="M149 92 L149 103" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-linecap="round" />
-        <path d="M146 105 Q150 108 154 105" fill="none" :stroke="shade(skin, -0.3)" stroke-width="1.2" stroke-linecap="round" />
-        <path d="M147 105 L146 107 M153 105 L154 107" stroke="rgba(0,0,0,0.16)" stroke-width="1" stroke-linecap="round" />
-        <!-- 嘴 -->
-        <path d="M143 113 Q150 109 157 113 Q150 117 143 113 Z" fill="#b4645c" />
-        <path d="M143 113 Q150 112 157 113" fill="none" :stroke="shade('#b4645c', -0.28)" stroke-width="1" />
-        <path d="M146 115 Q150 117 154 115" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="0.8" />
+        <!-- 眉毛：细而有自然弧度 -->
+        <path d="M130 87 Q137 82.5 145 86 M155 86 Q163 82.5 170 87" fill="none" :stroke="shade(hair, 0.1)" stroke-width="1.6" stroke-linecap="round" />
+        <!-- 眼：眼白 + 虹膜 + 瞳孔 + 高光 + 上眼睑 + 睫毛 -->
+        <path d="M129 96 Q137 88.5 145 95 Q137 101.5 129 96 Z" fill="#fbf5ee" />
+        <path d="M155 95 Q163 88.5 171 96 Q163 101.5 155 95 Z" fill="#fbf5ee" />
+        <circle cx="137" cy="95.5" r="3.9" fill="#5b3b2b" />
+        <circle cx="163" cy="95.5" r="3.9" fill="#5b3b2b" />
+        <circle cx="137" cy="95.5" r="1.85" fill="#241812" />
+        <circle cx="163" cy="95.5" r="1.85" fill="#241812" />
+        <circle cx="138.4" cy="94.2" r="1.3" fill="#ffffff" />
+        <circle cx="164.4" cy="94.2" r="1.3" fill="#ffffff" />
+        <circle cx="135.7" cy="97.2" r="0.55" fill="#ffffff" opacity="0.7" />
+        <circle cx="161.7" cy="97.2" r="0.55" fill="#ffffff" opacity="0.7" />
+        <path d="M129 95 Q137 87.5 145 94 M155 94 Q163 87.5 171 95" fill="none" :stroke="shade(hair, 0.05)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M131 98 Q137 100 143 98 M157 98 Q163 100 169 98" fill="none" :stroke="shade(skin, -0.2)" stroke-width="0.7" opacity="0.35" />
+        <!-- 鼻 -->
+        <path d="M149 99 L149 107" stroke="rgba(255,255,255,0.3)" stroke-width="1.5" stroke-linecap="round" />
+        <path d="M146 109 Q150 112 154 109" fill="none" :stroke="shade(skin, -0.3)" stroke-width="1.1" stroke-linecap="round" />
+        <path d="M147 109 L146 111 M153 109 L154 111" stroke="rgba(0,0,0,0.14)" stroke-width="0.9" stroke-linecap="round" />
+        <!-- 嘴：带笑意的唇形 -->
+        <path d="M143 118 Q146 116 150 117 Q154 116 157 118 Q150 123 143 118 Z" fill="#b96b63" />
+        <path d="M143 118 Q150 121 157 118" fill="none" :stroke="shade('#b96b63', -0.3)" stroke-width="0.9" />
+        <path d="M147 120 Q150 122 153 120" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.7" />
         <!-- 腮红 -->
-        <ellipse cx="130" cy="104" rx="7" ry="3.4" fill="#d9856f" opacity="0.2" />
-        <ellipse cx="170" cy="104" rx="7" ry="3.4" fill="#d9856f" opacity="0.2" />
+        <ellipse cx="131" cy="107" rx="6.5" ry="3.2" fill="#d9856f" opacity="0.2" />
+        <ellipse cx="169" cy="107" rx="6.5" ry="3.2" fill="#d9856f" opacity="0.2" />
 
         <!-- 下装 -->
         <template v-if="bottom">
@@ -200,7 +207,6 @@
             <path d="M135 258 L134 404" stroke="rgba(255,255,255,0.16)" stroke-width="2" fill="none" />
             <path d="M165 258 L166 404" stroke="rgba(255,255,255,0.1)" stroke-width="2" fill="none" />
             <path d="M150 258 L150 405" stroke="rgba(0,0,0,0.12)" stroke-width="1.6" />
-            <!-- 腰头褶皱 -->
             <path d="M132 255 L131 266 M168 255 L169 266" stroke="rgba(0,0,0,0.12)" stroke-width="1.2" />
           </template>
         </template>
@@ -210,13 +216,11 @@
           <path d="M152 252 L172 252 L169 410 L154 410 Z" fill="#dcd0bc" />
         </template>
 
-        <!-- 上衣衣身：盖住袖子肩部接缝，U 形领 -->
+        <!-- 上衣衣身：盖住袖子肩部接缝 -->
         <template v-if="top">
           <path d="M116 146 Q132 141 139 154 Q150 166 161 154 Q168 141 184 146 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
           <path d="M116 146 Q132 141 139 154 Q150 166 161 154 Q168 141 184 146" fill="none" :stroke="shade(topColor, -0.3)" stroke-width="2.6" stroke-linecap="round" />
-          <!-- 领口内阴影 -->
           <path d="M139 154 Q150 166 161 154 Q150 160 139 154 Z" :fill="shade(topColor, -0.34)" opacity="0.5" />
-          <!-- 胸前褶皱与高光 -->
           <path d="M132 166 Q138 190 134 224" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
           <path d="M168 166 Q162 190 166 224" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
           <path d="M125 238 Q150 244 175 238 L175 244 Q150 250 125 244 Z" :fill="shade(topColor, -0.28)" opacity="0.42" />
@@ -241,7 +245,6 @@
           <path d="M181 146 L195 233 Q196 242 186 243 L176 238 L170 158 Z" :fill="gurl('outerGrad')" />
           <path d="M119 146 L105 233 Q104 242 114 243 L124 238 L130 158 Z" :fill="gurl('outerGrad')" />
           <path d="M114 144 Q132 139 141 152 L150 172 L159 152 Q168 139 186 144 L188 160 Q182 176 180 206 L178 248 Q150 254 122 248 L120 206 Q118 176 112 160 Z" :fill="gurl('outerGrad')" />
-          <!-- 门襟 -->
           <path d="M141 152 L150 172 L138 166 Z M159 152 L150 172 L162 166 Z" :fill="shade(outerColor, -0.26)" />
           <path d="M150 172 L150 246" stroke="rgba(0,0,0,0.16)" stroke-width="1.4" />
           <path d="M123 160 L116 234 M177 160 L184 234" stroke="rgba(255,255,255,0.14)" stroke-width="2" fill="none" />
@@ -249,7 +252,7 @@
           <circle cx="155" cy="198" r="1.6" :fill="shade(outerColor, 0.5)" />
         </template>
 
-        <!-- 鞋子：按单品 id 画不同鞋型 -->
+        <!-- 鞋子：按单品画不同鞋型 -->
         <template v-if="shoes">
           <g v-if="shoeType === 'canvas'">
             <path d="M131 406 L148 406 L149 424 Q149 432 134 433 Q118 433 118 425 Q118 414 131 406 Z" :fill="gurl('shoeGrad')" />
@@ -284,9 +287,9 @@
         <!-- 配饰 -->
         <template v-if="accessory">
           <template v-if="isArt(accessory, 'earring')">
-            <circle cx="121" cy="100" r="3.2" :fill="accessoryColor" />
-            <circle cx="179" cy="100" r="3.2" :fill="accessoryColor" />
-            <path d="M121 103 L121 110 M179 103 L179 110" :stroke="accessoryColor" stroke-width="1.4" />
+            <circle cx="121" cy="102" r="3.2" :fill="accessoryColor" />
+            <circle cx="179" cy="102" r="3.2" :fill="accessoryColor" />
+            <path d="M121 105 L121 112 M179 105 L179 112" :stroke="accessoryColor" stroke-width="1.4" />
           </template>
           <template v-else-if="isArt(accessory, 'necklace')">
             <path d="M137 148 Q150 170 163 148" fill="none" :stroke="accessoryColor" stroke-width="2" />
@@ -310,7 +313,7 @@
           </template>
         </template>
 
-        <!-- 包袋：按单品 id 画不同包型 -->
+        <!-- 包袋 -->
         <template v-if="bag && bagType !== 'backpack'">
           <g v-if="bagType === 'tote'">
             <path d="M176 258 Q184 238 196 252 M188 258 Q196 238 208 252" fill="none" :stroke="shade(bagColor, -0.2)" stroke-width="3" />
