@@ -298,22 +298,30 @@
             <circle cx="150" cy="164" r="3.2" :fill="accessoryColor" />
             <circle cx="149" cy="163" r="1" fill="#ffffff" opacity="0.6" />
           </template>
-          <!-- 棒球帽：帽顶包住头顶，帽檐在额头正中向前伸出 -->
+          <!-- 棒球帽：六片式圆顶帽冠完整包住整个头部，前伸弧形帽舌 -->
           <template v-else-if="isArt(accessory, 'cap')">
-            <!-- 帽顶：完整包裹整个头顶（左右到发际线，顶部圆润隆起） -->
-            <path d="M104 84 C102 43 120 24 150 24 C180 24 198 43 196 84 Q150 90 104 84 Z" :fill="accessoryColor" />
-            <!-- 帽顶拼缝与立体光影 -->
-            <path d="M150 26 Q148 52 150 80" stroke="rgba(255,255,255,0.12)" stroke-width="1.4" fill="none" />
-            <path d="M122 31 Q129 54 125 77 M178 31 Q171 54 175 77" stroke="rgba(0,0,0,0.07)" stroke-width="1.2" fill="none" />
-            <!-- 帽檐：额头正中向前伸出 -->
-            <path d="M112 78 Q150 70 188 78 Q194 81 190 86 Q150 93 110 86 Q106 81 112 78 Z" :fill="shade(accessoryColor, -0.15)" />
-            <path d="M112 83 Q150 91 188 83" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
+            <!-- 帽冠：左右包到头部外缘，两侧下探到耳上 -->
+            <path d="M99 94 C96 42 117 20 150 20 C183 20 204 42 201 94 Q150 64 99 94 Z" :fill="accessoryColor" />
+            <!-- 六片拼缝与顶钮 -->
+            <path d="M150 21 Q148 46 150 72" stroke="rgba(255,255,255,0.13)" stroke-width="1.4" fill="none" />
+            <path d="M122 27 Q128 50 124 74 M178 27 Q172 50 176 74" stroke="rgba(0,0,0,0.08)" stroke-width="1.2" fill="none" />
+            <circle cx="150" cy="21" r="3" :fill="shade(accessoryColor, -0.22)" />
+            <!-- 帽舌：向前伸出的弧形帽檐 -->
+            <path d="M97 78 Q150 68 203 78 Q211 82 205 88 Q150 96 95 88 Q89 82 97 78 Z" :fill="shade(accessoryColor, -0.16)" />
+            <path d="M101 83 Q150 91 199 83" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" />
           </template>
-          <!-- 宽檐帽：圆顶完整包裹头顶，帽檐环绕 -->
+          <!-- 草帽：圆顶 + 宽大草编帽檐环抱头部，配帽带 -->
           <template v-else-if="isArt(accessory, 'hat')">
-            <path d="M105 82 C103 48 121 30 150 30 C179 30 197 48 195 82 Q150 88 105 82 Z" :fill="accessoryColor" />
-            <path d="M150 32 Q149 55 150 78" stroke="rgba(255,255,255,0.12)" stroke-width="1.3" fill="none" />
-            <path d="M104 80 Q150 70 196 80 Q202 87 190 91 Q150 99 110 91 Q98 87 104 80 Z" :fill="shade(accessoryColor, -0.12)" />
+            <!-- 宽帽檐：左右大幅伸出，完整环绕头部 -->
+            <path d="M68 74 C68 66 104 61 150 61 C196 61 232 66 232 74 C232 82 196 87 150 87 C104 87 68 82 68 74 Z" :fill="shade(accessoryColor, -0.12)" />
+            <!-- 帽檐草编纹 -->
+            <path d="M86 72 Q150 63 214 72 M82 77 Q150 70 218 77" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.1" />
+            <!-- 圆顶帽冠：包住头顶 -->
+            <path d="M103 80 C101 40 122 20 150 20 C178 20 199 40 197 80 Q150 88 103 80 Z" :fill="accessoryColor" />
+            <!-- 草编横纹 -->
+            <path d="M110 46 Q150 54 190 46 M106 58 Q150 66 194 58" fill="none" stroke="rgba(0,0,0,0.08)" stroke-width="1.2" />
+            <!-- 帽带 -->
+            <path d="M104 68 Q150 80 196 68 L196 76 Q150 88 104 76 Z" :fill="shade(accessoryColor, -0.3)" />
           </template>
           <template v-else-if="isArt(accessory, 'hairclip')">
             <rect x="163" y="62" width="15" height="5.5" rx="2.75" :fill="accessoryColor" transform="rotate(-16 170 64)" />
@@ -347,14 +355,14 @@
 
         <!-- 耳机 -->
         <template v-if="audio">
-          <!-- 头戴耳机：头梁跨过头顶贴着发顶，耳罩罩住左右耳 -->
+          <!-- 头戴耳机：头梁沿头部外轮廓拱过头顶，耳罩罩住左右耳外缘 -->
           <template v-if="isArt(audio, 'headphone', 'headphones')">
-            <path d="M120 96 C117 54 130 32 150 31 C170 32 183 54 180 96" fill="none" :stroke="audioColor" stroke-width="6" stroke-linecap="round" />
-            <path d="M120 96 C117 54 130 32 150 31 C170 32 183 54 180 96" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.6" stroke-linecap="round" />
-            <rect x="110" y="86" width="17" height="27" rx="8" :fill="audioColor" />
-            <rect x="173" y="86" width="17" height="27" rx="8" :fill="audioColor" />
-            <rect x="113" y="89" width="11" height="21" rx="5.5" :fill="shade(audioColor, -0.18)" />
-            <rect x="176" y="89" width="11" height="21" rx="5.5" :fill="shade(audioColor, -0.18)" />
+            <path d="M104 102 C98 54 120 22 150 21 C180 22 202 54 196 102" fill="none" :stroke="audioColor" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M104 102 C98 54 120 22 150 21 C180 22 202 54 196 102" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.6" stroke-linecap="round" />
+            <rect x="93" y="84" width="21" height="32" rx="10" :fill="audioColor" />
+            <rect x="186" y="84" width="21" height="32" rx="10" :fill="audioColor" />
+            <rect x="97" y="88" width="13" height="24" rx="6.5" :fill="shade(audioColor, -0.18)" />
+            <rect x="190" y="88" width="13" height="24" rx="6.5" :fill="shade(audioColor, -0.18)" />
           </template>
           <!-- 半入耳耳机：小耳塞贴在耳甲，短柄向下，无连线 -->
           <template v-else>

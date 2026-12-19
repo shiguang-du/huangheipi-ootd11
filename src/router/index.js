@@ -7,6 +7,7 @@ const routes = [
   { path: '/looks', name: 'looks', component: () => import('../views/Looks.vue'), meta: { title: '搭配方案' } },
   { path: '/look/:id', name: 'look-detail', component: () => import('../views/LookDetail.vue'), meta: { title: '方案详情' } },
   { path: '/items', name: 'items', component: () => import('../views/Items.vue'), meta: { title: '平价好物' } },
+  { path: '/item/:id', name: 'item-detail', component: () => import('../views/ItemDetail.vue'), meta: { title: '好物详情' } },
   { path: '/mix', name: 'mix', component: () => import('../views/Mix.vue'), meta: { title: '自由搭配' } },
   { path: '/creators', name: 'creators', component: () => import('../views/Creators.vue'), meta: { title: 'B站灵感' } },
   { path: '/saved', name: 'saved', component: () => import('../views/Saved.vue'), meta: { title: '我的收藏', requiresAuth: true } },

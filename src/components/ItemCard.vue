@@ -1,5 +1,5 @@
 <template>
-  <div class="card item-card">
+  <RouterLink class="card item-card" :to="`/item/${item.id}`" :aria-label="`查看 ${item.name} 详情`">
     <div class="item-visual">
       <WardrobeIcon
         class="product-art"
@@ -26,7 +26,7 @@
         <span>@{{ item.author_name }}</span>
       </div>
     </div>
-  </div>
+  </RouterLink>
 </template>
 
 <script setup>
