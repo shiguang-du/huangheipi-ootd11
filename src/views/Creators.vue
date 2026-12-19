@@ -106,11 +106,6 @@
         </article>
       </div>
 
-      <!-- 说明 -->
-      <div class="card note-card">
-        <strong>说明：</strong>以上博主来自公开资料整理，账号状态和视频以 B 站实际页面为准；「去 B 站看 TA」会打开 B 站站内搜索结果，方便你确认是不是本人主页。穿搭和试色效果因人而异，建议先小范围试用。
-      </div>
-
       <!-- 行动区 -->
       <div class="end-card">
         <div class="end-badge" aria-hidden="true">
@@ -127,6 +122,9 @@
         </div>
         <RouterLink class="btn btn-gold" to="/mix">去自由搭配 <span aria-hidden="true">→</span></RouterLink>
       </div>
+
+      <!-- 页脚说明：无框低调小字 -->
+      <p class="page-note">博主信息整理自公开资料，账号与视频以 B 站实际页面为准；跳转为站内搜索结果。试色效果因人而异，建议先小范围试用。</p>
     </div>
   </div>
 </template>
@@ -336,9 +334,8 @@ const dotColor = (f) => ({
 .btn-outline { background: transparent; border: 1px solid var(--line-strong); color: var(--ink); }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
 
-/* 说明与行动区 */
-.note-card { margin-top: 20px; font-size: 12px; color: var(--muted); line-height: 1.7; }
-.note-card strong { color: var(--ink); }
+/* 页脚说明与行动区 */
+.page-note { margin: 18px 2px 4px; text-align: center; font-size: 11.5px; line-height: 1.7; color: var(--muted); opacity: 0.9; }
 
 .end-card { margin-top: 22px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: linear-gradient(115deg, #fbf4ea 0%, #f4e7d3 100%); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 26px; }
 .end-badge { flex: 0 0 auto; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: #fff; border: 1px solid var(--line); color: #b9864a; box-shadow: 0 4px 14px rgba(160,120,70,0.12); }
