@@ -3,23 +3,34 @@
     <header class="site-header">
       <div class="header-inner">
         <RouterLink to="/" class="brand">
-          <svg class="brand-logo" viewBox="0 0 44 44" role="img" aria-label="平价穿搭好物局">
+          <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="平价穿搭好物局">
             <defs>
-              <linearGradient id="brandWarm" x1="0.1" y1="0" x2="0.9" y2="1">
-                <stop offset="0%" stop-color="#f0c98f" />
-                <stop offset="55%" stop-color="#d1945c" />
-                <stop offset="100%" stop-color="#a05f3a" />
+              <linearGradient id="brandWarm" x1="0.15" y1="0" x2="0.85" y2="1">
+                <stop offset="0%" stop-color="#f6d59c" />
+                <stop offset="52%" stop-color="#e39a63" />
+                <stop offset="100%" stop-color="#b56a3e" />
+              </linearGradient>
+              <linearGradient id="brandBag" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fffaf2" />
+                <stop offset="100%" stop-color="#fbe9d2" />
               </linearGradient>
             </defs>
-            <rect width="44" height="44" rx="13" fill="url(#brandWarm)" />
-            <!-- 衣架挂钩 -->
-            <path d="M22 11 q0 -6 4.5 -6 q3 0 3 3 q0 2.4 -2.4 2.4" fill="none" stroke="#fff8ef" stroke-width="2" stroke-linecap="round" />
-            <!-- 提手拱 -->
-            <path d="M16.5 19 v-3 a5.5 5.5 0 0 1 11 0 v3" fill="none" stroke="#fff8ef" stroke-width="2.6" />
-            <!-- 购物袋袋身 -->
-            <path d="M13 19 h18 a3 3 0 0 1 3 3 v12 a3 3 0 0 1 -3 3 h-18 a3 3 0 0 1 -3 -3 v-12 a3 3 0 0 1 3 -3 z" fill="#fff8ef" />
-            <!-- 袋身装饰线 -->
-            <path d="M14 26 h16 M14 30.5 h10" stroke="#a05f3a" stroke-width="1.8" stroke-linecap="round" opacity="0.32" />
+            <!-- 柔和有机底色：圆润水滴形徽章，取代僵硬方框 -->
+            <path d="M24 3 C37 3 45 10 45 23 C45 36 37 45 24 45 C11 45 3 37 3 24 C3 11 11 3 24 3 Z" fill="url(#brandWarm)" />
+            <!-- 购物袋：微微倾斜，更灵动 -->
+            <g transform="rotate(-6 24 26)">
+              <!-- 提手拱 -->
+              <path d="M17 20 v-3 a7 7 0 0 1 14 0 v3" fill="none" stroke="#fffaf2" stroke-width="2.4" stroke-linecap="round" />
+              <!-- 衣架挂钩，从袋口探出 -->
+              <path d="M24 17 v-2 q0 -4 3.4 -4 q2.6 0 2.6 2.2 q0 1.6 -1.6 1.6" fill="none" stroke="#fffaf2" stroke-width="1.9" stroke-linecap="round" />
+              <!-- 袋身 -->
+              <path d="M14 20 h20 a2.6 2.6 0 0 1 2.6 2.6 v12.8 a2.6 2.6 0 0 1 -2.6 2.6 h-20 a2.6 2.6 0 0 1 -2.6 -2.6 v-12.8 a2.6 2.6 0 0 1 2.6 -2.6 z" fill="url(#brandBag)" />
+              <!-- 袋面衣架轮廓 -->
+              <path d="M24 25 l-6 4 h12 z" fill="none" stroke="#c9824f" stroke-width="1.7" stroke-linejoin="round" />
+              <path d="M24 25 v-1.4" stroke="#c9824f" stroke-width="1.7" stroke-linecap="round" />
+            </g>
+            <!-- 闪亮点缀 -->
+            <path d="M40 9 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 z" fill="#fff3dc" opacity="0.95" />
           </svg>
           <span class="brand-text">
             平价穿搭好物局
