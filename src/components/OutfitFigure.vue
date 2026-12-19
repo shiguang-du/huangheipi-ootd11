@@ -154,9 +154,6 @@
         <!-- 刘海柔和高光与发丝纹理 -->
         <path d="M124 74 Q132 56 147 56 M153 56 Q168 56 176 74" fill="none" :stroke="shade(hair, 0.42)" stroke-width="1.7" opacity="0.42" stroke-linecap="round" />
         <path d="M137 53 Q150 48 163 53" fill="none" :stroke="shade(hair, 0.5)" stroke-width="1.4" opacity="0.36" stroke-linecap="round" />
-        <!-- 两侧发尾贴脸自然内扣，收在下颌，不垂成长须 -->
-        <path d="M120 84 C117 102 118 122 124 138 Q127 145 131 138 C127 120 127 100 129 86 Z" :fill="gurl('hairGrad')" />
-        <path d="M180 84 C183 102 182 122 176 138 Q173 145 169 138 C173 120 173 100 171 86 Z" :fill="gurl('hairGrad')" />
 
         <!-- 眉毛 -->
         <path d="M130 82 Q137 78 144 82 M156 82 Q163 78 170 82" fill="none" :stroke="shade(hair, 0.15)" stroke-width="2" stroke-linecap="round" />
