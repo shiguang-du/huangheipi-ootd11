@@ -113,6 +113,13 @@
 
       <!-- 行动区 -->
       <div class="end-card">
+        <div class="end-badge" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <path d="M15 18 h18 l2 22 a3 3 0 0 1 -3 3 H16 a3 3 0 0 1 -3 -3 Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M19 18 v-4 a5 5 0 0 1 10 0 v4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M24 25 v9 M20 30 l4 4 4 -4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <div class="end-copy">
           <span class="eyebrow">NEXT STEP</span>
           <h3>看完灵感，回来配一套自己的</h3>
@@ -333,11 +340,15 @@ const dotColor = (f) => ({
 .note-card { margin-top: 20px; font-size: 12px; color: var(--muted); line-height: 1.7; }
 .note-card strong { color: var(--ink); }
 
-.end-card { margin-top: 20px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; background: #262019; color: var(--paper); border-radius: var(--radius); padding: 26px 28px; }
-.end-copy h3 { margin: 6px 0; font-size: 20px; font-weight: 500; }
-.end-copy p { margin: 0; font-size: 13px; color: #d8cbb9; }
-.end-card .eyebrow { font-family: var(--serif); font-size: 11px; letter-spacing: 0.14em; color: #e7b583; text-transform: uppercase; }
-.btn-gold { background: #e0a94f; color: #fff; border-color: #e0a94f; }
+.end-card { margin-top: 22px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: linear-gradient(115deg, #fbf4ea 0%, #f4e7d3 100%); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 26px; }
+.end-badge { flex: 0 0 auto; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: #fff; border: 1px solid var(--line); color: #b9864a; box-shadow: 0 4px 14px rgba(160,120,70,0.12); }
+.end-badge svg { width: 34px; height: 34px; }
+.end-copy { flex: 1 1 320px; }
+.end-copy h3 { margin: 5px 0 6px; font-size: 19px; font-weight: 600; color: var(--ink); }
+.end-copy p { margin: 0; font-size: 13px; color: var(--muted); }
+.end-card .eyebrow { font-family: var(--serif); font-size: 11px; letter-spacing: 0.14em; color: #b9864a; text-transform: uppercase; }
+.end-card .btn-gold { flex: 0 0 auto; }
+.btn-gold { background: #c9975a; color: #fff; border-color: #c9975a; }
 .btn-gold:hover { filter: brightness(1.08); }
 
 @media (max-width: 820px) {
