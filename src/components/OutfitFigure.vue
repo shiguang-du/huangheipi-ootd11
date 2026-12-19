@@ -300,15 +300,20 @@
           </template>
           <!-- 棒球帽：帽顶包住头顶，帽檐在额头正中向前伸出 -->
           <template v-else-if="isArt(accessory, 'cap')">
-            <path d="M119 79 C117 47 133 33 150 33 C167 33 183 47 181 79 Q150 69 119 79 Z" :fill="accessoryColor" />
-            <path d="M150 34 Q150 54 150 68" stroke="rgba(255,255,255,0.14)" stroke-width="1.4" fill="none" />
-            <path d="M115 76 Q150 70 185 76 Q191 79 187 84 Q150 91 113 84 Q109 79 115 76 Z" :fill="shade(accessoryColor, -0.14)" />
-            <path d="M114 82 Q150 89 186 82" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" />
+            <!-- 帽顶：完整包裹整个头顶（左右到发际线，顶部圆润隆起） -->
+            <path d="M104 84 C102 43 120 24 150 24 C180 24 198 43 196 84 Q150 90 104 84 Z" :fill="accessoryColor" />
+            <!-- 帽顶拼缝与立体光影 -->
+            <path d="M150 26 Q148 52 150 80" stroke="rgba(255,255,255,0.12)" stroke-width="1.4" fill="none" />
+            <path d="M122 31 Q129 54 125 77 M178 31 Q171 54 175 77" stroke="rgba(0,0,0,0.07)" stroke-width="1.2" fill="none" />
+            <!-- 帽檐：额头正中向前伸出 -->
+            <path d="M112 78 Q150 70 188 78 Q194 81 190 86 Q150 93 110 86 Q106 81 112 78 Z" :fill="shade(accessoryColor, -0.15)" />
+            <path d="M112 83 Q150 91 188 83" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
           </template>
-          <!-- 宽檐帽：圆顶贴合头顶，帽檐水平环绕 -->
+          <!-- 宽檐帽：圆顶完整包裹头顶，帽檐环绕 -->
           <template v-else-if="isArt(accessory, 'hat')">
-            <path d="M124 78 C122 50 134 38 150 38 C166 38 178 50 176 78 Q150 70 124 78 Z" :fill="accessoryColor" />
-            <path d="M110 80 Q150 72 190 80 Q194 86 186 89 Q150 96 114 89 Q106 86 110 80 Z" :fill="shade(accessoryColor, -0.12)" />
+            <path d="M105 82 C103 48 121 30 150 30 C179 30 197 48 195 82 Q150 88 105 82 Z" :fill="accessoryColor" />
+            <path d="M150 32 Q149 55 150 78" stroke="rgba(255,255,255,0.12)" stroke-width="1.3" fill="none" />
+            <path d="M104 80 Q150 70 196 80 Q202 87 190 91 Q150 99 110 91 Q98 87 104 80 Z" :fill="shade(accessoryColor, -0.12)" />
           </template>
           <template v-else-if="isArt(accessory, 'hairclip')">
             <rect x="163" y="62" width="15" height="5.5" rx="2.75" :fill="accessoryColor" transform="rotate(-16 170 64)" />
