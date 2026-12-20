@@ -42,6 +42,7 @@
         <div class="spotlight-cover" :style="{ backgroundImage: `url(${featured.bg})` }">
           <span class="cover-tint" :style="{ background: featured.cover }"></span>
           <span class="spotlight-tag">本周精选 · EDITOR'S PICK</span>
+          <span v-if="featured.itemNote" class="item-note">{{ featured.itemNote }}</span>
           <span class="spotlight-word">{{ featured.word }}</span>
           <span class="spotlight-deco deco-a"></span>
           <span class="spotlight-deco deco-b"></span>
@@ -81,6 +82,7 @@
           <div class="cover" :style="{ backgroundImage: `url(${c.bg})` }">
             <span class="cover-tint" :style="{ background: c.cover }"></span>
             <span class="cover-index">{{ String(c.no).padStart(2, '0') }}</span>
+            <span v-if="c.itemNote" class="item-note">{{ c.itemNote }}</span>
             <span class="cover-word">{{ c.word }}</span>
             <span class="cover-ring"></span>
             <span class="cover-ring ring2"></span>
@@ -147,11 +149,12 @@ const creators = [
     tags: ['穿搭', '黑黄皮男生', '170cm', '平价质感'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#f6b98a,#e0794c)',
-    bg: asset('fashion-1.jpg'),
+    bg: asset('hoodie.png'),
     word: '配色',
     fans: '32.6万',
     reason: '从 170cm 黑黄皮男生的视角讲配色，把「黑白灰能不能穿、彩色怎么挑」拆得很明白，选品也控制在学生党能接受的价位。',
     videos: ['原来170黑黄皮才是穿搭圣体！', '119元加绒卫衣｜黑黄皮秋冬指南'],
+    itemNote: '对应单品：加绒连帽卫衣 / 多色搭配',
     url: search('Gooddnesss')
   },
   {
@@ -162,11 +165,12 @@ const creators = [
     tags: ['穿搭', '微胖梨形', '黑黄皮', '显瘦思路'],
     categories: ['穿搭'],
     cover: 'linear-gradient(135deg,#f4a0a8,#d96f7e)',
-    bg: asset('fashion-6.jpg'),
+    bg: asset('skirt.jpg'),
     word: '显瘦',
     fans: '28.4万',
     reason: '主打微胖梨形和黑黄皮的真实试穿，不靠修图制造焦虑，重点讲「为什么这件显瘦」，很适合身材普通的同学参考。',
     videos: ['微胖申请入夏！5件梨形显瘦上衣', '马面裙+吊带=通勤王炸？'],
+    itemNote: '对应单品：印花半裙 / 显瘦上衣',
     url: search('甜辣酱Sweetchili')
   },
   {
@@ -177,11 +181,12 @@ const creators = [
     tags: ['美妆', '黄黑皮试色', '平价好物'],
     categories: ['美妆', '平价好物'],
     cover: 'linear-gradient(135deg,#b6a6e6,#8779c9)',
-    bg: asset('fashion-4.jpg'),
+    bg: asset('lipstick.jpg'),
     word: '试色',
     fans: '41.2万',
     reason: '黄黑皮唇釉试色做得早也做得细，低饱和色系、叠涂法的参考价值很高；说话风趣，试色不端着。',
     videos: ['黄黑皮唇釉试色合集', '三合一叠涂法｜平价卸妆分享'],
+    itemNote: '对应内容：黄黑皮唇釉试色',
     url: search('啊哈哈哈哈哈黑猫警长')
   },
   {
@@ -192,11 +197,12 @@ const creators = [
     tags: ['穿搭', '学生党', '一衣多穿', '平价'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#93ccae,#5fa483)',
-    bg: asset('fashion-2.jpg'),
+    bg: asset('dress.jpg'),
     word: '一衣多穿',
     fans: '19.8万',
     reason: '四季平价日常穿搭，尤其擅长一衣多穿和显高显瘦，面向学生和刚工作的年轻人，预算参考性很强。',
     videos: ['夏季连衣裙合集', '黄色系与绿色系连衣裙分享'],
+    itemNote: '对应单品：连衣裙 / 一衣多穿',
     url: search('妧雪呀')
   },
   {
@@ -207,11 +213,12 @@ const creators = [
     tags: ['穿搭', '基础款', '长裤选购', '平价'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#8fc6df,#5b98bb)',
-    bg: asset('fashion-5.jpg'),
+    bg: asset('pants.jpg'),
     word: '基础款',
     fans: '35.1万',
     reason: '挖平价基础款很有一套，优衣库系列和「不挑人长裤」这类选题对预算有限、又想穿得干净的人特别实用。',
     videos: ['99元最强长袖｜优衣库U新品', '平价神裤｜12条不挑人长裤'],
+    itemNote: '对应单品：基础款长裤 / 针织长袖',
     url: search('吕政懋MaoMao')
   },
   {
@@ -227,6 +234,7 @@ const creators = [
     fans: '26.7万',
     reason: '把「平价又百搭」这件事做成了系列，上衣裤子、厚外套都是按件拆解，适合照着清单补齐基础衣橱。',
     videos: ['12款平价百搭上衣裤子大分享', '13款平价厚外套分享'],
+    itemNote: '对应单品：呢子厚外套 / 百搭上衣',
     url: 'https://space.bilibili.com/13390535/'
   }
 ]
@@ -293,6 +301,8 @@ const dotColor = (f) => ({
 .spotlight-cover { position: relative; min-height: 250px; overflow: hidden; background-size: cover; background-position: center; }
 /* 半透明色罩：盖在背景照片上，保证文字可读 */
 .cover-tint { position: absolute; inset: 0; z-index: 1; opacity: 0.52; }
+/* 背景图对应单品说明：低调地压在封面左上，明确照片与推荐内容一致 */
+.item-note { position: absolute; top: 34px; left: 16px; z-index: 2; font-size: 10.5px; letter-spacing: 0.02em; color: #fff; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); padding: 3px 9px; border-radius: 999px; max-width: 78%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .spotlight-tag { position: absolute; top: 16px; left: 16px; z-index: 2; font-size: 11px; letter-spacing: 0.08em; color: #fff; background: rgba(0,0,0,0.22); backdrop-filter: blur(4px); padding: 5px 11px; border-radius: 999px; }
 .spotlight-word { position: absolute; bottom: 14px; right: 20px; z-index: 2; font-family: var(--serif); font-size: 54px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; }
 .spotlight-deco { position: absolute; border: 2px solid rgba(255,255,255,0.35); border-radius: 50%; }
