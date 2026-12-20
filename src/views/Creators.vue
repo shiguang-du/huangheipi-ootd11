@@ -145,10 +145,10 @@ const creators = [
     no: 1,
     name: 'Gooddnesss',
     mark: 'G',
-    tone: '#b4657d',
+    tone: '#6f8a5e',
     tags: ['穿搭', '黑黄皮男生', '170cm', '平价质感'],
     categories: ['穿搭', '平价好物'],
-    cover: 'linear-gradient(135deg,#e2b0be,#a85570)',
+    cover: 'linear-gradient(135deg,#c3d2b3,#55744a)',
     bg: asset('hoodie.jpg'),
     word: '配色',
     fans: '32.6万',
@@ -161,10 +161,10 @@ const creators = [
     no: 2,
     name: '甜辣酱Sweetchili',
     mark: '甜',
-    tone: '#d96f7e',
+    tone: '#c07a5e',
     tags: ['穿搭', '微胖梨形', '黑黄皮', '显瘦思路'],
     categories: ['穿搭'],
-    cover: 'linear-gradient(135deg,#eab9c6,#c17f96)',
+    cover: 'linear-gradient(135deg,#e6c0ac,#b06a4e)',
     bg: asset('skirt.jpg'),
     word: '显瘦',
     fans: '28.4万',
@@ -177,10 +177,10 @@ const creators = [
     no: 3,
     name: '啊哈哈哈哈哈黑猫警长',
     mark: '喵',
-    tone: '#9c6a8a',
+    tone: '#9c6a7a',
     tags: ['美妆', '黄黑皮试色', '平价好物'],
     categories: ['美妆', '平价好物'],
-    cover: 'linear-gradient(135deg,#d6b2c9,#9c6a8a)',
+    cover: 'linear-gradient(135deg,#d6bcc6,#9c6a7a)',
     bg: asset('lipstick.jpg'),
     word: '试色',
     fans: '41.2万',
@@ -193,10 +193,10 @@ const creators = [
     no: 4,
     name: '妧雪呀',
     mark: '妧',
-    tone: '#8a9b78',
+    tone: '#7d9068',
     tags: ['穿搭', '学生党', '一衣多穿', '平价'],
     categories: ['穿搭', '平价好物'],
-    cover: 'linear-gradient(135deg,#c6d4b2,#8a9b78)',
+    cover: 'linear-gradient(135deg,#bccda4,#7d9068)',
     bg: asset('dress.webp'),
     word: '一衣多穿',
     fans: '19.8万',
@@ -248,45 +248,45 @@ const filtered = computed(() => activeFilter.value === '全部'
   : creators.filter((c) => c.categories.includes(activeFilter.value)))
 
 const dotColor = (f) => ({
-  '全部': '#b4657d',
-  '穿搭': '#8a9b78',
-  '美妆': '#9c6a8a',
+  '全部': '#6f8a5e',
+  '穿搭': '#7d9068',
+  '美妆': '#9c6a7a',
   '平价好物': '#c9a05e'
-}[f] || '#b4657d')
+}[f] || '#6f8a5e')
 </script>
 
 <style scoped>
 .creators-page { padding-bottom: 48px; }
 
 /* 英雄区 */
-.hero { position: relative; background: linear-gradient(115deg, #fff8fa 0%, #f6e5ea 54%, #edd3dc 100%); color: var(--ink); overflow: hidden; }
+.hero { position: relative; background: linear-gradient(115deg, #fbfdf6 0%, #eaf0df 54%, #d7e2c8 100%); color: var(--ink); overflow: hidden; }
 .hero-glow { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.5; pointer-events: none; }
-.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #d79bb0; opacity: 0.35; }
+.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #a9c08d; opacity: 0.35; }
 .hero-glow-b { width: 300px; height: 300px; bottom: -160px; right: 26%; background: #c9b79e; opacity: 0.28; }
 .hero-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 52px 32px 46px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .hero-copy { max-width: 640px; }
-.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #b4657d; }
+.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #6f8a5e; }
 .hero h1 { margin: 12px 0 14px; font-family: var(--serif); font-size: clamp(40px, 5vw, 60px); font-weight: 500; letter-spacing: 0.01em; line-height: 1.1; }
-.hero-dot { color: #b4657d; }
-.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #5d474e; max-width: 590px; }
+.hero-dot { color: #6f8a5e; }
+.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #4b5747; max-width: 590px; }
 .hero-stats { display: flex; gap: 34px; margin-top: 30px; }
 .stat { display: flex; flex-direction: column; gap: 2px; }
-.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #3a2930; line-height: 1; }
+.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #2a3328; line-height: 1; }
 .stat .pct { font-size: 16px; }
-.stat span { font-size: 12px; color: #987f87; letter-spacing: 0.04em; }
+.stat span { font-size: 12px; color: #7f8b78; letter-spacing: 0.04em; }
 
 /* 英雄装饰卡 */
 .hero-art { position: relative; width: 240px; height: 200px; flex: none; }
 .art-card { position: absolute; width: 150px; height: 108px; border-radius: 14px; }
-.art-card-back { top: 6px; left: 4px; background: linear-gradient(135deg,#d79bb0,#9c506b); transform: rotate(-13deg); opacity: 0.6; }
+.art-card-back { top: 6px; left: 4px; background: linear-gradient(135deg,#a9c08d,#55744a); transform: rotate(-13deg); opacity: 0.6; }
 .art-card-mid { top: 22px; left: 44px; background: linear-gradient(135deg,#c9b79e,#9a8768); transform: rotate(7deg); opacity: 0.7; }
-.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#ffffff,#fbeef2); box-shadow: 0 18px 40px rgba(90,45,60,0.22); border: 1px solid rgba(156,80,107,0.16); overflow: hidden; }
-.art-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #b4657d; color: #fff; font-size: 14px; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 6px 14px rgba(180,101,125,0.5); }
-.art-line { position: absolute; height: 6px; border-radius: 3px; background: #e3ced5; }
+.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#ffffff,#fbeef2); box-shadow: 0 18px 40px rgba(45,64,36,0.22); border: 1px solid rgba(85,116,74,0.16); overflow: hidden; }
+.art-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #6f8a5e; color: #fff; font-size: 14px; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 6px 14px rgba(111,138,94,0.5); }
+.art-line { position: absolute; height: 6px; border-radius: 3px; background: #d5dfc7; }
 .art-line-a { width: 84px; left: 14px; bottom: 18px; }
 .art-line-b { width: 58px; left: 14px; bottom: 30px; opacity: 0.7; }
 .art-line-c { width: 40px; left: 14px; bottom: 42px; opacity: 0.45; }
-.art-spark { position: absolute; color: #b4657d; font-size: 22px; }
+.art-spark { position: absolute; color: #6f8a5e; font-size: 22px; }
 .art-spark-a { top: 0; right: 12px; }
 .art-spark-b { bottom: 8px; left: 8px; font-size: 16px; }
 

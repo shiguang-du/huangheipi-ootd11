@@ -33,10 +33,10 @@
         <div class="swatch-card">
           <span class="swatch-label">今日配色 · LOOK</span>
           <div class="swatch-dots">
-            <i style="background: #d9a8b4"></i>
-            <i style="background: #b4657d"></i>
+            <i style="background: #a9bd8f"></i>
+            <i style="background: #6f8a5e"></i>
             <i style="background: #c99a70"></i>
-            <i style="background: #8c4860"></i>
+            <i style="background: #4f6843"></i>
           </div>
         </div>
       </div>
@@ -177,7 +177,7 @@ onMounted(async () => {
   font-style: normal;
   color: var(--accent);
   white-space: nowrap;
-  background: linear-gradient(180deg, transparent 62%, rgba(180, 101, 125, 0.22) 62%);
+  background: linear-gradient(180deg, transparent 62%, rgba(111, 138, 94, 0.24) 62%);
   padding: 0 4px;
 }
 
@@ -230,8 +230,8 @@ onMounted(async () => {
   overflow: hidden;
   border-radius: 14px;
   background: var(--paper-2);
-  border: 6px solid #fffafc;
-  box-shadow: 0 22px 44px -22px rgba(58, 41, 48, 0.55);
+  border: 6px solid #fdfef9;
+  box-shadow: 0 22px 44px -22px rgba(42, 51, 40, 0.55);
 }
 
 .shot img {
@@ -284,21 +284,21 @@ onMounted(async () => {
   padding: 30px 34px;
   border-radius: 16px;
   background:
-    radial-gradient(420px 200px at 92% 0%, rgba(196, 127, 151, 0.42), transparent 70%),
+    radial-gradient(420px 200px at 92% 0%, rgba(125, 154, 106, 0.42), transparent 70%),
     var(--ink);
-  color: #fdf1f4;
+  color: #f6f9ee;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .mix-banner:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 44px -26px rgba(58, 41, 48, 0.7);
+  box-shadow: 0 24px 44px -26px rgba(42, 51, 40, 0.7);
 }
 
 .mix-kicker {
   font-size: 10.5px;
   letter-spacing: 0.24em;
-  color: #e7b6c5;
+  color: #c2d1b2;
 }
 
 .mix-copy h2 {
@@ -313,7 +313,7 @@ onMounted(async () => {
   max-width: 620px;
   font-size: 13.5px;
   line-height: 1.8;
-  color: #d9bcc6;
+  color: #c8d4bc;
 }
 
 .mix-go {
@@ -322,7 +322,7 @@ onMounted(async () => {
   gap: 8px;
   flex-shrink: 0;
   padding: 11px 20px;
-  border: 1px solid rgba(253, 241, 244, 0.34);
+  border: 1px solid rgba(246, 249, 238, 0.34);
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
@@ -331,7 +331,7 @@ onMounted(async () => {
 }
 
 .mix-go i { font-style: normal; transition: transform 0.2s; }
-.mix-banner:hover .mix-go { background: #fdf1f4; color: var(--ink); }
+.mix-banner:hover .mix-go { background: #f6f9ee; color: var(--ink); }
 .mix-banner:hover .mix-go i { transform: translateX(3px); }
 
 /* ---------- 选色小抄 ---------- */
