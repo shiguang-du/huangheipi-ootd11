@@ -259,34 +259,34 @@ const dotColor = (f) => ({
 .creators-page { padding-bottom: 48px; }
 
 /* 英雄区 */
-.hero { position: relative; background: #262019; color: var(--paper); overflow: hidden; }
+.hero { position: relative; background: linear-gradient(115deg, #fbf4ea 0%, #f4e4cd 54%, #ead4b4 100%); color: var(--ink); overflow: hidden; }
 .hero-glow { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.5; pointer-events: none; }
-.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #b56a3e; }
-.hero-glow-b { width: 300px; height: 300px; bottom: -160px; right: 26%; background: #6d8f7a; opacity: 0.34; }
+.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #e3a56f; opacity: 0.36; }
+.hero-glow-b { width: 300px; height: 300px; bottom: -160px; right: 26%; background: #9dc0a4; opacity: 0.28; }
 .hero-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 52px 32px 46px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .hero-copy { max-width: 640px; }
-.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #e7b583; }
+.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #a45730; }
 .hero h1 { margin: 12px 0 14px; font-family: var(--serif); font-size: clamp(40px, 5vw, 60px); font-weight: 500; letter-spacing: 0.01em; line-height: 1.1; }
-.hero-dot { color: #e08a5b; }
-.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #d8cbb9; max-width: 590px; }
+.hero-dot { color: #c56b3b; }
+.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #6d5947; max-width: 590px; }
 .hero-stats { display: flex; gap: 34px; margin-top: 30px; }
 .stat { display: flex; flex-direction: column; gap: 2px; }
-.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #fff; line-height: 1; }
+.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #4b3728; line-height: 1; }
 .stat .pct { font-size: 16px; }
-.stat span { font-size: 12px; color: #b8ab99; letter-spacing: 0.04em; }
+.stat span { font-size: 12px; color: #8b7763; letter-spacing: 0.04em; }
 
 /* 英雄装饰卡 */
 .hero-art { position: relative; width: 240px; height: 200px; flex: none; }
 .art-card { position: absolute; width: 150px; height: 108px; border-radius: 14px; }
 .art-card-back { top: 6px; left: 4px; background: linear-gradient(135deg,#e08a5b,#b56a3e); transform: rotate(-13deg); opacity: 0.55; }
 .art-card-mid { top: 22px; left: 44px; background: linear-gradient(135deg,#6aa98b,#4d8268); transform: rotate(7deg); opacity: 0.7; }
-.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#f7efe3,#e7d9c2); box-shadow: 0 18px 40px rgba(0,0,0,0.35); overflow: hidden; }
+.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#fffaf2,#f0e2cd); box-shadow: 0 18px 40px rgba(91,63,38,0.22); border: 1px solid rgba(120,88,55,0.12); overflow: hidden; }
 .art-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #a8553a; color: #fff; font-size: 14px; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 6px 14px rgba(168,85,58,0.5); }
-.art-line { position: absolute; height: 6px; border-radius: 3px; background: #d9cab6; }
+.art-line { position: absolute; height: 6px; border-radius: 3px; background: #c9b49c; }
 .art-line-a { width: 84px; left: 14px; bottom: 18px; }
 .art-line-b { width: 58px; left: 14px; bottom: 30px; opacity: 0.7; }
 .art-line-c { width: 40px; left: 14px; bottom: 42px; opacity: 0.45; }
-.art-spark { position: absolute; color: #f0c98f; font-size: 22px; }
+.art-spark { position: absolute; color: #c0763c; font-size: 22px; }
 .art-spark-a { top: 0; right: 12px; }
 .art-spark-b { bottom: 8px; left: 8px; font-size: 16px; }
 

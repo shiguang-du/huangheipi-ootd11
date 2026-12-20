@@ -105,8 +105,8 @@
         <!-- 右侧暗部 -->
         <path d="M186 76 C190 116 186 148 176 166 C184 146 187 116 182 80 Z" :fill="shade(hair, -0.24)" opacity="0.3" />
 
-        <!-- 连帽衫兜帽：放下堆在肩颈后 -->
-        <template v-if="hoodItem">
+        <!-- 连帽衫兜帽：放下堆在肩颈后；穿外套时被完全遮住 -->
+        <template v-if="hoodItem && !outer">
           <path d="M112 153 Q107 126 128 123 Q150 117 172 123 Q193 126 188 153 Q168 143 150 143 Q132 143 112 153 Z" :fill="shade(hoodColor, -0.32)" />
           <path d="M119 150 Q115 130 132 128 Q150 123 168 128 Q185 130 181 150 Q166 141 150 141 Q134 141 119 150 Z" :fill="shade(hoodColor, -0.12)" />
         </template>
@@ -121,7 +121,6 @@
 
         <!-- 躯干皮肤 -->
         <path d="M116 144 Q150 136 184 144 L180 252 L120 252 Z" :fill="gurl('skinTrunk')" />
-        <path d="M138 134 Q150 142 162 134 L161 139 Q150 147 139 139 Z" :fill="shade(skin, -0.24)" opacity="0.45" />
 
         <!-- 手臂：在袖下，袖口处露手腕 -->
         <path d="M125 150 L116 232 Q115 240 122 241 L127 238 L132 158 Z" :fill="gurl('skinArmL')" />
@@ -153,10 +152,9 @@
           </template>
         </template>
 
-        <!-- 脖子 -->
+        <!-- 脖子：只保留一道柔和的下颌阴影，避免多层叠加形成奇怪领口 -->
         <path d="M140 114 L160 114 L162 148 Q150 157 138 148 Z" :fill="gurl('skinNeck')" />
-        <path d="M140 114 Q150 124 160 114 L160 122 Q150 132 140 122 Z" :fill="shade(skin, -0.28)" opacity="0.4" />
-        <path d="M141 120 Q150 130 159 120 L159 125 Q150 135 141 125 Z" :fill="shade(skin, -0.34)" opacity="0.32" />
+        <path d="M140 115 Q150 123 160 115 L160 120 Q150 128 140 120 Z" :fill="shade(skin, -0.26)" opacity="0.28" />
 
         <!-- 头：耳、脸、五官 -->
         <ellipse cx="120" cy="98" rx="5" ry="8.5" :fill="shade(skin, -0.08)" />
@@ -265,8 +263,8 @@
           <path d="M152 252 L172 252 L169 410 L154 410 Z" fill="#dcd0bc" />
         </template>
 
-        <!-- 上衣衣身：按款式画不同的领型与版型 -->
-        <template v-if="top">
+        <!-- 上衣衣身：按款式画不同的领型与版型；有外套时内搭只保留下摆 -->
+        <template v-if="top && !outer">
           <!-- 背心：无袖，肩带细，V 领 -->
           <template v-if="topType === 'tank'">
             <path d="M116 138 Q130 134 140 150 L150 168 L160 150 Q170 134 184 138 L180 170 Q172 200 170 238 Q150 244 130 238 L120 170 Z" :fill="gurl('topGrad')" />
@@ -289,7 +287,7 @@
           </template>
           <!-- 高领：贴合脖颈的高领口 -->
           <template v-else-if="topType === 'turtleneck'">
-            <path d="M114 138 Q130 134 140 150 Q150 158 160 150 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
             <!-- 高领：包住脖子下半 -->
             <path d="M138 116 Q150 126 162 116 L163 148 Q150 158 137 148 Z" :fill="gurl('topGrad')" />
             <path d="M138 121 Q150 131 162 121" fill="none" :stroke="shade(topColor, -0.28)" stroke-width="2" />
@@ -298,8 +296,8 @@
           </template>
           <!-- 卫衣：圆领 + 抽绳 + 袋鼠兜 -->
           <template v-else-if="topType === 'hoodie'">
-            <path d="M114 138 Q130 134 140 150 Q150 158 160 150 Q170 134 186 138 L186 160 Q180 176 177 206 L175 246 Q150 252 125 246 L123 206 Q120 176 114 160 Z" :fill="gurl('topGrad')" />
-            <path d="M140 150 Q150 158 160 150 Q150 152 140 150 Z" :fill="shade(topColor, -0.34)" opacity="0.5" />
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L186 160 Q180 176 177 206 L175 246 Q150 252 125 246 L123 206 Q120 176 114 160 Z" :fill="gurl('topGrad')" />
+            <path d="M140 146 Q150 154 160 146 Q150 149 140 146 Z" :fill="shade(topColor, -0.34)" opacity="0.26" />
             <!-- 抽绳 -->
             <path d="M144 168 L142 192 M156 168 L158 192" stroke="#f6eee2" stroke-width="1.6" stroke-linecap="round" fill="none" />
             <circle cx="142" cy="193" r="2" fill="#f6eee2" />
@@ -310,9 +308,9 @@
           </template>
           <!-- 针织衫/T恤：圆领罗纹，针织有罗纹下摆 -->
           <template v-else>
-            <path d="M114 138 Q130 134 140 150 Q150 158 160 150 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
-            <path d="M140 150 Q150 158 160 150" fill="none" :stroke="shade(topColor, -0.32)" stroke-width="2.4" />
-            <path d="M140 150 Q150 158 160 150 Q150 152 140 150 Z" :fill="shade(topColor, -0.34)" opacity="0.5" />
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
+            <path d="M140 146 Q150 154 160 146" fill="none" :stroke="shade(topColor, -0.32)" stroke-width="2.4" />
+            <path d="M140 146 Q150 154 160 146 Q150 149 140 146 Z" :fill="shade(topColor, -0.34)" opacity="0.26" />
             <path d="M132 166 Q138 190 134 224" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" />
             <path d="M168 166 Q162 190 166 224" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="1.6" />
             <!-- 针织罗纹下摆 -->
@@ -322,9 +320,14 @@
             </template>
           </template>
         </template>
+        <!-- 有外套时：内搭身体全部遮住，只在外套下摆之下露出一截衣摆 -->
+        <template v-else-if="outer">
+          <path d="M125 220 Q150 226 175 220 L175 246 Q150 252 125 246 Z" :fill="gurl('topGrad')" />
+          <path d="M125 243 Q150 249 175 243" fill="none" :stroke="shade(topColor, -0.26)" stroke-width="1.6" />
+        </template>
         <template v-else>
-          <path d="M114 138 Q130 134 140 150 Q150 158 160 150 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" fill="#e8dfd1" />
-          <path d="M114 138 Q130 134 140 150 Q150 158 160 150 Q170 134 186 138" fill="none" stroke="#d0c1ab" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" fill="#e8dfd1" />
+          <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138" fill="none" stroke="#d0c1ab" stroke-width="2.6" stroke-linecap="round" />
           <path d="M119 146 L105 233 Q104 242 114 243 L124 238 L129 158 Z" fill="#e8dfd1" />
           <path d="M181 146 L195 233 Q196 242 186 243 L176 238 L171 158 Z" fill="#ddd2c1" />
         </template>
@@ -333,6 +336,8 @@
         <template v-if="outer">
           <!-- 马甲：无袖，仅衣身 -->
           <template v-if="outerType === 'vest'">
+            <!-- 打底实片：封住 V 口，内搭不会从领口/前襟露出 -->
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L187 160 L184 244 Q150 252 116 244 L113 160 Z" :fill="gurl('outerGrad')" />
             <path d="M114 144 Q132 139 141 152 L150 178 L159 152 Q168 139 186 144 L187 160 L184 244 Q150 252 116 244 L113 160 Z" :fill="gurl('outerGrad')" />
             <path d="M141 152 L150 178 L133 162 Z M159 152 L150 178 L167 162 Z" :fill="shade(outerColor, -0.26)" />
             <path d="M150 178 L150 244" stroke="rgba(0,0,0,0.18)" stroke-width="1.4" />
@@ -342,6 +347,8 @@
           </template>
           <!-- 呢子大衣：长款过膝 + 大翻领 + 双排扣 + 腰带 -->
           <template v-else-if="outerType === 'coat'">
+            <!-- 打底实片：前襟完全闭合感，内搭不外露 -->
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L189 162 L192 300 Q150 316 108 300 L111 162 Z" :fill="gurl('outerGrad')" />
             <path d="M181 146 L196 236 Q198 248 187 250 L178 244 L170 158 Z" :fill="gurl('outerGrad')" />
             <path d="M119 146 L104 236 Q102 248 113 250 L122 244 L130 158 Z" :fill="gurl('outerGrad')" />
             <path d="M114 144 Q132 139 141 152 L150 178 L159 152 Q168 139 186 144 L189 162 L192 300 Q150 316 108 300 L111 162 Z" :fill="gurl('outerGrad')" />
@@ -363,6 +370,8 @@
           </template>
           <!-- 防晒衬衫：轻薄长款 + 窄翻领 + 敞开门襟 -->
           <template v-else-if="outerType === 'shirt'">
+            <!-- 打底实片：只露脖颈，内搭不穿透 -->
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L188 160 L186 262 Q150 272 114 262 L112 160 Z" :fill="gurl('outerGrad')" />
             <path d="M181 146 L194 232 Q196 242 186 243 L176 238 L170 158 Z" :fill="gurl('outerGrad')" />
             <path d="M119 146 L106 232 Q104 242 114 243 L124 238 L130 158 Z" :fill="gurl('outerGrad')" />
             <path d="M114 144 Q132 139 141 152 L150 174 L159 152 Q168 139 186 144 L188 160 L186 262 Q150 272 114 262 L112 160 Z" :fill="gurl('outerGrad')" />
@@ -372,6 +381,8 @@
           </template>
           <!-- 牛仔夹克：短款 + 翻领 + 明线 + 胸前口袋 -->
           <template v-else>
+            <!-- 打底实片：领口与前襟由外套自身封闭，里面衣服不会露出 -->
+            <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L188 160 L185 224 Q150 232 115 224 L112 160 Z" :fill="gurl('outerGrad')" />
             <path d="M181 146 L195 232 Q196 242 186 243 L176 238 L170 158 Z" :fill="gurl('outerGrad')" />
             <path d="M119 146 L105 232 Q104 242 114 243 L124 238 L130 158 Z" :fill="gurl('outerGrad')" />
             <path d="M114 144 Q132 139 141 152 L150 172 L159 152 Q168 139 186 144 L188 160 L185 224 Q150 232 115 224 L112 160 Z" :fill="gurl('outerGrad')" />
