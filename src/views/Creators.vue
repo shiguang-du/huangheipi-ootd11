@@ -145,11 +145,11 @@ const creators = [
     no: 1,
     name: 'Gooddnesss',
     mark: 'G',
-    tone: '#e08a5b',
+    tone: '#5f92b8',
     tags: ['穿搭', '黑黄皮男生', '170cm', '平价质感'],
     categories: ['穿搭', '平价好物'],
-    cover: 'linear-gradient(135deg,#f6b98a,#e0794c)',
-    bg: asset('hoodie.png'),
+    cover: 'linear-gradient(135deg,#94c0dd,#4d82a8)',
+    bg: asset('hoodie.jpg'),
     word: '配色',
     fans: '32.6万',
     reason: '从 170cm 黑黄皮男生的视角讲配色，把「黑白灰能不能穿、彩色怎么挑」拆得很明白，选品也控制在学生党能接受的价位。',
@@ -164,7 +164,7 @@ const creators = [
     tone: '#d96f7e',
     tags: ['穿搭', '微胖梨形', '黑黄皮', '显瘦思路'],
     categories: ['穿搭'],
-    cover: 'linear-gradient(135deg,#f4a0a8,#d96f7e)',
+    cover: 'linear-gradient(135deg,#b9c9e0,#7b93bd)',
     bg: asset('skirt.jpg'),
     word: '显瘦',
     fans: '28.4万',
@@ -197,7 +197,7 @@ const creators = [
     tags: ['穿搭', '学生党', '一衣多穿', '平价'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#93ccae,#5fa483)',
-    bg: asset('dress.jpg'),
+    bg: asset('dress.webp'),
     word: '一衣多穿',
     fans: '19.8万',
     reason: '四季平价日常穿搭，尤其擅长一衣多穿和显高显瘦，面向学生和刚工作的年轻人，预算参考性很强。',
@@ -228,8 +228,8 @@ const creators = [
     tone: '#e0a94f',
     tags: ['穿搭', '平价百搭', '单品分享'],
     categories: ['穿搭', '平价好物'],
-    cover: 'linear-gradient(135deg,#f2c877,#dda043)',
-    bg: asset('fashion-3.jpg'),
+    cover: 'linear-gradient(135deg,#b8d0dd,#7fa4ba)',
+    bg: asset('coat.webp'),
     word: '平价百搭',
     fans: '26.7万',
     reason: '把「平价又百搭」这件事做成了系列，上衣裤子、厚外套都是按件拆解，适合照着清单补齐基础衣橱。',
@@ -248,45 +248,45 @@ const filtered = computed(() => activeFilter.value === '全部'
   : creators.filter((c) => c.categories.includes(activeFilter.value)))
 
 const dotColor = (f) => ({
-  '全部': '#a8553a',
+  '全部': '#3c6f96',
   '穿搭': '#5fa483',
   '美妆': '#8779c9',
   '平价好物': '#dda043'
-}[f] || '#a8553a')
+}[f] || '#3c6f96')
 </script>
 
 <style scoped>
 .creators-page { padding-bottom: 48px; }
 
 /* 英雄区 */
-.hero { position: relative; background: linear-gradient(115deg, #fbf4ea 0%, #f4e4cd 54%, #ead4b4 100%); color: var(--ink); overflow: hidden; }
+.hero { position: relative; background: linear-gradient(115deg, #f7fbfd 0%, #e4f0f8 54%, #d3e6f3 100%); color: var(--ink); overflow: hidden; }
 .hero-glow { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.5; pointer-events: none; }
-.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #e3a56f; opacity: 0.36; }
-.hero-glow-b { width: 300px; height: 300px; bottom: -160px; right: 26%; background: #9dc0a4; opacity: 0.28; }
+.hero-glow-a { width: 360px; height: 360px; top: -140px; right: 8%; background: #7fb2d4; opacity: 0.35; }
+.hero-glow-b { width: 300px; height: 300px; bottom: -160px; right: 26%; background: #9dc4bb; opacity: 0.28; }
 .hero-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 52px 32px 46px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
 .hero-copy { max-width: 640px; }
-.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #a45730; }
+.hero-kicker { font-family: var(--serif); font-size: 12px; letter-spacing: 0.24em; color: #3c6f96; }
 .hero h1 { margin: 12px 0 14px; font-family: var(--serif); font-size: clamp(40px, 5vw, 60px); font-weight: 500; letter-spacing: 0.01em; line-height: 1.1; }
-.hero-dot { color: #c56b3b; }
-.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #6d5947; max-width: 590px; }
+.hero-dot { color: #4b86b0; }
+.hero p { margin: 0; font-size: 15px; line-height: 1.85; color: #435967; max-width: 590px; }
 .hero-stats { display: flex; gap: 34px; margin-top: 30px; }
 .stat { display: flex; flex-direction: column; gap: 2px; }
-.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #4b3728; line-height: 1; }
+.stat strong { font-family: var(--serif); font-size: 32px; font-weight: 500; color: #233745; line-height: 1; }
 .stat .pct { font-size: 16px; }
-.stat span { font-size: 12px; color: #8b7763; letter-spacing: 0.04em; }
+.stat span { font-size: 12px; color: #6b7f8d; letter-spacing: 0.04em; }
 
 /* 英雄装饰卡 */
 .hero-art { position: relative; width: 240px; height: 200px; flex: none; }
 .art-card { position: absolute; width: 150px; height: 108px; border-radius: 14px; }
-.art-card-back { top: 6px; left: 4px; background: linear-gradient(135deg,#e08a5b,#b56a3e); transform: rotate(-13deg); opacity: 0.55; }
-.art-card-mid { top: 22px; left: 44px; background: linear-gradient(135deg,#6aa98b,#4d8268); transform: rotate(7deg); opacity: 0.7; }
-.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#fffaf2,#f0e2cd); box-shadow: 0 18px 40px rgba(91,63,38,0.22); border: 1px solid rgba(120,88,55,0.12); overflow: hidden; }
-.art-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #a8553a; color: #fff; font-size: 14px; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 6px 14px rgba(168,85,58,0.5); }
-.art-line { position: absolute; height: 6px; border-radius: 3px; background: #c9b49c; }
+.art-card-back { top: 6px; left: 4px; background: linear-gradient(135deg,#7aa8c8,#3c6f96); transform: rotate(-13deg); opacity: 0.6; }
+.art-card-mid { top: 22px; left: 44px; background: linear-gradient(135deg,#7fb3ac,#4d8a82); transform: rotate(7deg); opacity: 0.7; }
+.art-card-front { top: 46px; left: 34px; background: linear-gradient(135deg,#ffffff,#edf5fb); box-shadow: 0 18px 40px rgba(29,60,86,0.22); border: 1px solid rgba(60,111,150,0.14); overflow: hidden; }
+.art-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px; border-radius: 50%; background: #3c6f96; color: #fff; font-size: 14px; display: grid; place-items: center; padding-left: 3px; box-shadow: 0 6px 14px rgba(60,111,150,0.5); }
+.art-line { position: absolute; height: 6px; border-radius: 3px; background: #c2d3e0; }
 .art-line-a { width: 84px; left: 14px; bottom: 18px; }
 .art-line-b { width: 58px; left: 14px; bottom: 30px; opacity: 0.7; }
 .art-line-c { width: 40px; left: 14px; bottom: 42px; opacity: 0.45; }
-.art-spark { position: absolute; color: #c0763c; font-size: 22px; }
+.art-spark { position: absolute; color: #4c82a8; font-size: 22px; }
 .art-spark-a { top: 0; right: 12px; }
 .art-spark-b { bottom: 8px; left: 8px; font-size: 16px; }
 
@@ -304,6 +304,8 @@ const dotColor = (f) => ({
 /* 背景图对应单品说明：低调地压在封面左上，明确照片与推荐内容一致 */
 .item-note { position: absolute; top: 34px; left: 16px; z-index: 2; font-size: 10.5px; letter-spacing: 0.02em; color: #fff; background: rgba(0,0,0,0.3); backdrop-filter: blur(4px); padding: 3px 9px; border-radius: 999px; max-width: 78%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .spotlight-tag { position: absolute; top: 16px; left: 16px; z-index: 2; font-size: 11px; letter-spacing: 0.08em; color: #fff; background: rgba(0,0,0,0.22); backdrop-filter: blur(4px); padding: 5px 11px; border-radius: 999px; }
+/* 本期精选同时有两枚标签，向下错开避免文字重叠 */
+.spotlight-cover .item-note { top: 44px; }
 .spotlight-word { position: absolute; bottom: 14px; right: 20px; z-index: 2; font-family: var(--serif); font-size: 54px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; }
 .spotlight-deco { position: absolute; border: 2px solid rgba(255,255,255,0.35); border-radius: 50%; }
 .deco-a { width: 180px; height: 180px; top: 40px; left: -40px; }

@@ -3,7 +3,7 @@
     <svg viewBox="0 0 300 470" class="figure" role="img" aria-label="所选单品的立体上身效果">
       <defs>
         <radialGradient :id="gid('figBg')" cx="50%" cy="28%" r="82%">
-          <stop offset="0%" stop-color="#fffdf9" />
+          <stop offset="0%" stop-color="#fbfdff" />
           <stop offset="100%" stop-color="#efe4d2" />
         </radialGradient>
         <radialGradient :id="gid('figFloor')" cx="50%" cy="50%" r="50%">
@@ -285,13 +285,10 @@
             <circle cx="150" cy="230" r="1.3" :fill="shade(topColor, -0.4)" />
             <path d="M132 176 Q138 200 134 226" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.8" />
           </template>
-          <!-- 高领：贴合脖颈的高领口 -->
+          <!-- 薄高领打底：去掉包裹脖子的领口，只保留普通圆领，脖子自然露出 -->
           <template v-else-if="topType === 'turtleneck'">
             <path d="M114 138 Q130 134 140 146 Q150 154 160 146 Q170 134 186 138 L186 160 Q180 174 177 202 L175 244 Q150 250 125 244 L123 202 Q120 174 114 160 Z" :fill="gurl('topGrad')" />
-            <!-- 高领：包住脖子下半 -->
-            <path d="M138 116 Q150 126 162 116 L163 148 Q150 158 137 148 Z" :fill="gurl('topGrad')" />
-            <path d="M138 121 Q150 131 162 121" fill="none" :stroke="shade(topColor, -0.28)" stroke-width="2" />
-            <path d="M137 144 Q150 154 163 144" fill="none" :stroke="shade(topColor, -0.3)" stroke-width="1.6" />
+            <path d="M140 146 Q150 154 160 146" fill="none" :stroke="shade(topColor, -0.32)" stroke-width="2.4" />
             <path d="M132 168 Q138 192 134 224" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2" />
           </template>
           <!-- 卫衣：圆领 + 抽绳 + 袋鼠兜 -->

@@ -223,8 +223,8 @@ onMounted(async () => {
   overflow: hidden;
   border-radius: 14px;
   background: var(--paper-2);
-  border: 6px solid #fffdf8;
-  box-shadow: 0 22px 44px -22px rgba(36, 28, 22, 0.55);
+  border: 6px solid #fbfdff;
+  box-shadow: 0 22px 44px -22px rgba(29, 42, 53, 0.55);
 }
 
 .shot img {
@@ -277,21 +277,21 @@ onMounted(async () => {
   padding: 30px 34px;
   border-radius: 16px;
   background:
-    radial-gradient(420px 200px at 92% 0%, rgba(168, 85, 58, 0.35), transparent 70%),
+    radial-gradient(420px 200px at 92% 0%, rgba(120, 170, 205, 0.35), transparent 70%),
     var(--ink);
-  color: #f5ede2;
+  color: #e6f1f9;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .mix-banner:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 44px -26px rgba(20, 14, 10, 0.7);
+  box-shadow: 0 24px 44px -26px rgba(15, 28, 38, 0.7);
 }
 
 .mix-kicker {
   font-size: 10.5px;
   letter-spacing: 0.24em;
-  color: #d2a98c;
+  color: #a8c8dc;
 }
 
 .mix-copy h2 {
@@ -306,7 +306,7 @@ onMounted(async () => {
   max-width: 620px;
   font-size: 13.5px;
   line-height: 1.8;
-  color: #c8b8a6;
+  color: #b8ccda;
 }
 
 .mix-go {
@@ -324,7 +324,7 @@ onMounted(async () => {
 }
 
 .mix-go i { font-style: normal; transition: transform 0.2s; }
-.mix-banner:hover .mix-go { background: #f5ede2; color: var(--ink); }
+.mix-banner:hover .mix-go { background: #e6f1f9; color: var(--ink); }
 .mix-banner:hover .mix-go i { transform: translateX(3px); }
 
 /* ---------- 选色小抄 ---------- */
