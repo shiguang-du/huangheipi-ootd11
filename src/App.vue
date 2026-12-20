@@ -6,13 +6,13 @@
           <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="小预算变美计划">
             <defs>
               <linearGradient id="brandWarm" x1="0.15" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stop-color="#b7cc9f" />
-                <stop offset="52%" stop-color="#7d9a6a" />
-                <stop offset="100%" stop-color="#55744a" />
+                <stop offset="0%" stop-color="#f2b39a" />
+                <stop offset="52%" stop-color="#e06a45" />
+                <stop offset="100%" stop-color="#b8401f" />
               </linearGradient>
               <linearGradient id="brandBag" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="100%" stop-color="#eef3e4" />
+                <stop offset="100%" stop-color="#fdf4e6" />
               </linearGradient>
             </defs>
             <!-- 圆润水滴形徽章 -->
@@ -25,13 +25,13 @@
               <path d="M14 20 h20 a2.6 2.6 0 0 1 2.6 2.6 v12.8 a2.6 2.6 0 0 1 -2.6 2.6 h-20 a2.6 2.6 0 0 1 -2.6 -2.6 v-12.8 a2.6 2.6 0 0 1 2.6 -2.6 z" fill="url(#brandBag)" />
               <!-- 色卡：从袋口探出，三种豆沙/焦糖/藕粉色 -->
               <g stroke="#ffffff" stroke-width="1.1">
-                <rect x="15.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#6f8a5e" transform="rotate(-13 18.6 23.5)" />
+                <rect x="15.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#d9482b" transform="rotate(-13 18.6 23.5)" />
                 <rect x="21" y="16.5" width="6.2" height="13" rx="1.6" fill="#c99a70" transform="rotate(1 24.1 23)" />
-                <rect x="26.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#a9bd8f" transform="rotate(13 29.6 23.5)" />
+                <rect x="26.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#e9c98a" transform="rotate(13 29.6 23.5)" />
               </g>
             </g>
             <!-- 闪亮点缀 -->
-            <path d="M40 9 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 z" fill="#e8f1da" opacity="0.95" />
+            <path d="M40 9 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 z" fill="#f6dcc9" opacity="0.95" />
           </svg>
           <span class="brand-text">
             小预算变美计划

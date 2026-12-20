@@ -22,21 +22,22 @@
 
       <div class="hero-collage" aria-hidden="true">
         <figure class="shot shot-main">
-          <img :src="asset('images/wardrobe/16.jpg')" alt="驼色呢子大衣" />
+          <img :src="asset('images/wardrobe/8.jpg')" alt="砖橘衬衫与格纹外套平铺" />
         </figure>
         <figure class="shot shot-a">
-          <img :src="asset('images/wardrobe/1.jpg')" alt="燕麦色圆领针织衫" />
+          <img :src="asset('images/wardrobe/6.jpg')" alt="奶油色针织与芥末黄织物" />
         </figure>
         <figure class="shot shot-b">
-          <img :src="asset('images/wardrobe/8.jpg')" alt="砖红宽松衬衫" />
+          <img :src="asset('images/wardrobe/13.jpg')" alt="奶油白长裤与沙色背景" />
         </figure>
+        <div class="stamp">百元内<br />也要好看</div>
         <div class="swatch-card">
           <span class="swatch-label">今日配色 · LOOK</span>
           <div class="swatch-dots">
-            <i style="background: #a9bd8f"></i>
-            <i style="background: #6f8a5e"></i>
+            <i style="background: #e9c98a"></i>
+            <i style="background: #d9482b"></i>
             <i style="background: #c99a70"></i>
-            <i style="background: #4f6843"></i>
+            <i style="background: #1c1916"></i>
           </div>
         </div>
       </div>
@@ -149,41 +150,45 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   margin: 0 0 2px;
-  padding: 5px 14px 5px 10px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--accent-dark);
-  background: var(--accent-soft);
-  border-radius: 999px;
+  padding: 6px 14px 6px 12px;
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 2px;
 }
 
 .eyebrow .rule {
   width: 18px;
   height: 2px;
   background: var(--accent);
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .hero h1 {
   margin: 24px 0 18px;
-  font-size: clamp(36px, 5vw, 58px);
+  font-family: var(--serif);
+  font-size: clamp(38px, 5.2vw, 62px);
   font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.03em;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
 }
 
 .hero h1 em {
   font-style: normal;
   color: var(--accent);
   white-space: nowrap;
-  background: linear-gradient(180deg, transparent 62%, rgba(111, 138, 94, 0.24) 62%);
+  background: linear-gradient(180deg, transparent 60%, rgba(217, 72, 43, 0.18) 60%);
   padding: 0 4px;
 }
 
 .lead {
   margin: 0 0 28px;
   max-width: 470px;
+  padding-left: 14px;
+  border-left: 2px solid var(--ink);
   font-size: 15px;
   line-height: 1.9;
   color: var(--ink-soft);
@@ -203,7 +208,7 @@ onMounted(async () => {
   gap: 8px 26px;
   margin-top: 30px;
   padding-top: 18px;
-  border-top: 1px solid var(--line);
+  border-top: 1.5px solid var(--ink);
   color: var(--muted);
   font-size: 12.5px;
   letter-spacing: 0.03em;
@@ -227,11 +232,23 @@ onMounted(async () => {
 .shot {
   position: absolute;
   margin: 0;
-  overflow: hidden;
-  border-radius: 14px;
   background: var(--paper-2);
-  border: 6px solid #fdfef9;
-  box-shadow: 0 22px 44px -22px rgba(42, 51, 40, 0.55);
+  border: 6px solid #fffdf8;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--ink), 6px 7px 0 rgba(28, 25, 22, 0.16);
+}
+
+.shot::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 72px;
+  height: 20px;
+  background: rgba(233, 201, 138, 0.85);
+  box-shadow: 0 1px 2px rgba(28, 25, 22, 0.12);
+  transform: translateX(-50%) rotate(-2deg);
+  z-index: 3;
 }
 
 .shot img {
@@ -243,6 +260,30 @@ onMounted(async () => {
 .shot-main { width: 62%; height: 74%; right: 2%; top: 3%; transform: rotate(1.5deg); }
 .shot-a { width: 39%; height: 42%; left: 0; top: 13%; transform: rotate(-3deg); }
 .shot-b { width: 41%; height: 39%; left: 11%; bottom: 1%; transform: rotate(2deg); }
+.shot-a::before { transform: translateX(-50%) rotate(-6deg); }
+.shot-b::before { transform: translateX(-50%) rotate(4deg); width: 60px; }
+
+.stamp {
+  position: absolute;
+  top: 2%;
+  left: 33%;
+  z-index: 4;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: rgba(247, 241, 228, 0.88);
+  transform: rotate(-12deg);
+}
 
 .swatch-card {
   position: absolute;
@@ -253,9 +294,9 @@ onMounted(async () => {
   gap: 8px;
   padding: 11px 14px;
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  box-shadow: 0 16px 32px -18px rgba(36, 28, 22, 0.5);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 4px 4px 0 rgba(28, 25, 22, 0.16);
 }
 
 .swatch-label {
@@ -284,21 +325,21 @@ onMounted(async () => {
   padding: 30px 34px;
   border-radius: 16px;
   background:
-    radial-gradient(420px 200px at 92% 0%, rgba(125, 154, 106, 0.42), transparent 70%),
+    radial-gradient(420px 200px at 92% 0%, rgba(217, 72, 43, 0.35), transparent 70%),
     var(--ink);
-  color: #f6f9ee;
+  color: #fff8f0;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .mix-banner:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 44px -26px rgba(42, 51, 40, 0.7);
+  box-shadow: 0 24px 44px -26px rgba(28, 25, 22, 0.7);
 }
 
 .mix-kicker {
   font-size: 10.5px;
   letter-spacing: 0.24em;
-  color: #c2d1b2;
+  color: #f2c9b4;
 }
 
 .mix-copy h2 {
@@ -313,7 +354,7 @@ onMounted(async () => {
   max-width: 620px;
   font-size: 13.5px;
   line-height: 1.8;
-  color: #c8d4bc;
+  color: #e6d2bf;
 }
 
 .mix-go {
@@ -322,7 +363,7 @@ onMounted(async () => {
   gap: 8px;
   flex-shrink: 0;
   padding: 11px 20px;
-  border: 1px solid rgba(246, 249, 238, 0.34);
+  border: 1px solid rgba(255, 248, 240, 0.34);
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
@@ -331,7 +372,7 @@ onMounted(async () => {
 }
 
 .mix-go i { font-style: normal; transition: transform 0.2s; }
-.mix-banner:hover .mix-go { background: #f6f9ee; color: var(--ink); }
+.mix-banner:hover .mix-go { background: #fff8f0; color: var(--ink); }
 .mix-banner:hover .mix-go i { transform: translateX(3px); }
 
 /* ---------- 选色小抄 ---------- */

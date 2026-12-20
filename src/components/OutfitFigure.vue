@@ -3,8 +3,8 @@
     <svg viewBox="0 0 300 470" class="figure" role="img" aria-label="所选单品的立体上身效果">
       <defs>
         <radialGradient :id="gid('figBg')" cx="50%" cy="28%" r="82%">
-          <stop offset="0%" stop-color="#fdfef9" />
-          <stop offset="100%" stop-color="#e9ecdf" />
+          <stop offset="0%" stop-color="#fffdf8" />
+          <stop offset="100%" stop-color="#f1e3ca" />
         </radialGradient>
         <radialGradient :id="gid('figFloor')" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#b9a68e" stop-opacity="0.5" />
