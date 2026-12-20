@@ -2,15 +2,15 @@
   <div class="container">
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="rule"></span>ISSUE 01 · 平价穿搭好物局</p>
-        <h1>穿对颜色，<br /><em>比“变白”更靠谱</em></h1>
+        <p class="eyebrow"><span class="rule"></span>PLAN 01 · 小预算变美计划</p>
+        <h1>预算有限，<br /><em>也能穿得漂亮</em></h1>
         <p class="lead">
-          不追高价、不制造焦虑。按上课、日常、出游、约会找得到能直接照着穿的方案，
-          衣橱、底妆、口红、配饰和耳机都给你配齐，预算优先压在百元内。
+          不追高价、不制造焦虑。上课、日常、出游、约会，按场景就能找到照着穿的方案；
+          衣服、底妆、口红、配饰和耳机都替你配齐，把每一分钱都花在刀刃上。
         </p>
         <div class="hero-actions">
-          <RouterLink class="btn btn-primary" to="/mix">自由搭配今日穿搭</RouterLink>
-          <RouterLink class="btn btn-ghost" to="/looks">找现成方案</RouterLink>
+          <RouterLink class="btn btn-primary" to="/mix">开始今日搭配</RouterLink>
+          <RouterLink class="btn btn-ghost" to="/looks">看现成方案</RouterLink>
           <RouterLink class="btn btn-ghost" to="/items">逛平价好物</RouterLink>
         </div>
         <div class="hero-meta">
@@ -33,10 +33,10 @@
         <div class="swatch-card">
           <span class="swatch-label">今日配色 · LOOK</span>
           <div class="swatch-dots">
-            <i style="background: #d9c3a5"></i>
-            <i style="background: #c19a6b"></i>
-            <i style="background: #b85b45"></i>
-            <i style="background: #2f4a66"></i>
+            <i style="background: #d9a8b4"></i>
+            <i style="background: #b4657d"></i>
+            <i style="background: #c99a70"></i>
+            <i style="background: #8c4860"></i>
           </div>
         </div>
       </div>
@@ -148,37 +148,44 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0;
+  margin: 0 0 2px;
+  padding: 5px 14px 5px 10px;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-radius: 999px;
 }
 
 .eyebrow .rule {
-  width: 28px;
-  height: 1px;
+  width: 18px;
+  height: 2px;
   background: var(--accent);
+  border-radius: 2px;
 }
 
 .hero h1 {
-  margin: 20px 0 18px;
-  font-size: clamp(36px, 5vw, 56px);
+  margin: 24px 0 18px;
+  font-size: clamp(36px, 5vw, 58px);
   font-weight: 800;
-  line-height: 1.16;
+  line-height: 1.14;
   letter-spacing: -0.03em;
 }
 
 .hero h1 em {
   font-style: normal;
   color: var(--accent);
+  white-space: nowrap;
+  background: linear-gradient(180deg, transparent 62%, rgba(180, 101, 125, 0.22) 62%);
+  padding: 0 4px;
 }
 
 .lead {
-  margin: 0 0 26px;
-  max-width: 460px;
+  margin: 0 0 28px;
+  max-width: 470px;
   font-size: 15px;
-  line-height: 1.85;
+  line-height: 1.9;
   color: var(--ink-soft);
 }
 
@@ -223,8 +230,8 @@ onMounted(async () => {
   overflow: hidden;
   border-radius: 14px;
   background: var(--paper-2);
-  border: 6px solid #fbfdff;
-  box-shadow: 0 22px 44px -22px rgba(29, 42, 53, 0.55);
+  border: 6px solid #fffafc;
+  box-shadow: 0 22px 44px -22px rgba(58, 41, 48, 0.55);
 }
 
 .shot img {
@@ -277,21 +284,21 @@ onMounted(async () => {
   padding: 30px 34px;
   border-radius: 16px;
   background:
-    radial-gradient(420px 200px at 92% 0%, rgba(120, 170, 205, 0.35), transparent 70%),
+    radial-gradient(420px 200px at 92% 0%, rgba(196, 127, 151, 0.42), transparent 70%),
     var(--ink);
-  color: #e6f1f9;
+  color: #fdf1f4;
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .mix-banner:hover {
   transform: translateY(-2px);
-  box-shadow: 0 24px 44px -26px rgba(15, 28, 38, 0.7);
+  box-shadow: 0 24px 44px -26px rgba(58, 41, 48, 0.7);
 }
 
 .mix-kicker {
   font-size: 10.5px;
   letter-spacing: 0.24em;
-  color: #a8c8dc;
+  color: #e7b6c5;
 }
 
 .mix-copy h2 {
@@ -306,7 +313,7 @@ onMounted(async () => {
   max-width: 620px;
   font-size: 13.5px;
   line-height: 1.8;
-  color: #b8ccda;
+  color: #d9bcc6;
 }
 
 .mix-go {
@@ -315,7 +322,7 @@ onMounted(async () => {
   gap: 8px;
   flex-shrink: 0;
   padding: 11px 20px;
-  border: 1px solid rgba(245, 237, 226, 0.32);
+  border: 1px solid rgba(253, 241, 244, 0.34);
   border-radius: 999px;
   font-size: 13.5px;
   font-weight: 600;
@@ -324,7 +331,7 @@ onMounted(async () => {
 }
 
 .mix-go i { font-style: normal; transition: transform 0.2s; }
-.mix-banner:hover .mix-go { background: #e6f1f9; color: var(--ink); }
+.mix-banner:hover .mix-go { background: #fdf1f4; color: var(--ink); }
 .mix-banner:hover .mix-go i { transform: translateX(3px); }
 
 /* ---------- 选色小抄 ---------- */

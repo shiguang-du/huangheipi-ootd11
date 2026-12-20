@@ -3,38 +3,39 @@
     <header class="site-header">
       <div class="header-inner">
         <RouterLink to="/" class="brand">
-          <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="平价穿搭好物局">
+          <svg class="brand-logo" viewBox="0 0 48 48" role="img" aria-label="小预算变美计划">
             <defs>
               <linearGradient id="brandWarm" x1="0.15" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stop-color="#a8cbe4" />
-                <stop offset="52%" stop-color="#6a9fc4" />
-                <stop offset="100%" stop-color="#3c6f96" />
+                <stop offset="0%" stop-color="#e8b3c1" />
+                <stop offset="52%" stop-color="#c47f97" />
+                <stop offset="100%" stop-color="#9c506b" />
               </linearGradient>
               <linearGradient id="brandBag" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stop-color="#ffffff" />
-                <stop offset="100%" stop-color="#eaf3fa" />
+                <stop offset="100%" stop-color="#fbe9ee" />
               </linearGradient>
             </defs>
-            <!-- 柔和有机底色：圆润水滴形徽章，取代僵硬方框 -->
+            <!-- 圆润水滴形徽章 -->
             <path d="M24 3 C37 3 45 10 45 23 C45 36 37 45 24 45 C11 45 3 37 3 24 C3 11 11 3 24 3 Z" fill="url(#brandWarm)" />
-            <!-- 购物袋：微微倾斜，更灵动 -->
-            <g transform="rotate(-6 24 26)">
+            <!-- 购物袋 + 三张色卡 -->
+            <g transform="rotate(-5 24 26)">
               <!-- 提手拱 -->
-              <path d="M17 20 v-3 a7 7 0 0 1 14 0 v3" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" />
-              <!-- 衣架挂钩，从袋口探出 -->
-              <path d="M24 17 v-2 q0 -4 3.4 -4 q2.6 0 2.6 2.2 q0 1.6 -1.6 1.6" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" />
+              <path d="M17 21 v-3.5 a7 7 0 0 1 14 0 v3.5" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" />
               <!-- 袋身 -->
               <path d="M14 20 h20 a2.6 2.6 0 0 1 2.6 2.6 v12.8 a2.6 2.6 0 0 1 -2.6 2.6 h-20 a2.6 2.6 0 0 1 -2.6 -2.6 v-12.8 a2.6 2.6 0 0 1 2.6 -2.6 z" fill="url(#brandBag)" />
-              <!-- 袋面衣架轮廓 -->
-              <path d="M24 25 l-6 4 h12 z" fill="none" stroke="#3c6f96" stroke-width="1.7" stroke-linejoin="round" />
-              <path d="M24 25 v-1.4" stroke="#3c6f96" stroke-width="1.7" stroke-linecap="round" />
+              <!-- 色卡：从袋口探出，三种豆沙/焦糖/藕粉色 -->
+              <g stroke="#ffffff" stroke-width="1.1">
+                <rect x="15.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#b06a7f" transform="rotate(-13 18.6 23.5)" />
+                <rect x="21" y="16.5" width="6.2" height="13" rx="1.6" fill="#c99a70" transform="rotate(1 24.1 23)" />
+                <rect x="26.5" y="17.5" width="6.2" height="12" rx="1.6" fill="#d9a8b4" transform="rotate(13 29.6 23.5)" />
+              </g>
             </g>
             <!-- 闪亮点缀 -->
-            <path d="M40 9 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 z" fill="#d9ecfa" opacity="0.95" />
+            <path d="M40 9 l1 3 3 1 -3 1 -1 3 -1 -3 -3 -1 3 -1 z" fill="#fbe0e7" opacity="0.95" />
           </svg>
           <span class="brand-text">
-            平价穿搭好物局
-            <small>平价穿搭 · 好物 · 自由搭配 · B站灵感</small>
+            小预算变美计划
+            <small>穿搭 · 好物 · 自由搭配 · B站灵感</small>
           </span>
         </RouterLink>
 
