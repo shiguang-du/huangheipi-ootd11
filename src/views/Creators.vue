@@ -39,7 +39,8 @@
 
       <!-- 本期精选 -->
       <section class="spotlight">
-        <div class="spotlight-cover" :style="{ background: featured.cover }">
+        <div class="spotlight-cover" :style="{ backgroundImage: `url(${featured.bg})` }">
+          <span class="cover-tint" :style="{ background: featured.cover }"></span>
           <span class="spotlight-tag">本周精选 · EDITOR'S PICK</span>
           <span class="spotlight-word">{{ featured.word }}</span>
           <span class="spotlight-deco deco-a"></span>
@@ -77,7 +78,8 @@
       <!-- 博主卡片 -->
       <div class="creator-grid">
         <article v-for="c in filtered" :key="c.name" class="creator-card">
-          <div class="cover" :style="{ background: c.cover }">
+          <div class="cover" :style="{ backgroundImage: `url(${c.bg})` }">
+            <span class="cover-tint" :style="{ background: c.cover }"></span>
             <span class="cover-index">{{ String(c.no).padStart(2, '0') }}</span>
             <span class="cover-word">{{ c.word }}</span>
             <span class="cover-ring"></span>
@@ -133,6 +135,8 @@
 import { ref, computed } from 'vue'
 
 const search = (keyword) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(keyword)}`
+// 项目部署在子路径下，用 BASE_URL 拼背景图地址
+const asset = (name) => `${import.meta.env.BASE_URL}images/creator-bg/${name}`
 
 const creators = [
   {
@@ -143,6 +147,7 @@ const creators = [
     tags: ['穿搭', '黑黄皮男生', '170cm', '平价质感'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#f6b98a,#e0794c)',
+    bg: asset('fashion-1.jpg'),
     word: '配色',
     fans: '32.6万',
     reason: '从 170cm 黑黄皮男生的视角讲配色，把「黑白灰能不能穿、彩色怎么挑」拆得很明白，选品也控制在学生党能接受的价位。',
@@ -157,6 +162,7 @@ const creators = [
     tags: ['穿搭', '微胖梨形', '黑黄皮', '显瘦思路'],
     categories: ['穿搭'],
     cover: 'linear-gradient(135deg,#f4a0a8,#d96f7e)',
+    bg: asset('fashion-6.jpg'),
     word: '显瘦',
     fans: '28.4万',
     reason: '主打微胖梨形和黑黄皮的真实试穿，不靠修图制造焦虑，重点讲「为什么这件显瘦」，很适合身材普通的同学参考。',
@@ -171,6 +177,7 @@ const creators = [
     tags: ['美妆', '黄黑皮试色', '平价好物'],
     categories: ['美妆', '平价好物'],
     cover: 'linear-gradient(135deg,#b6a6e6,#8779c9)',
+    bg: asset('fashion-4.jpg'),
     word: '试色',
     fans: '41.2万',
     reason: '黄黑皮唇釉试色做得早也做得细，低饱和色系、叠涂法的参考价值很高；说话风趣，试色不端着。',
@@ -185,6 +192,7 @@ const creators = [
     tags: ['穿搭', '学生党', '一衣多穿', '平价'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#93ccae,#5fa483)',
+    bg: asset('fashion-2.jpg'),
     word: '一衣多穿',
     fans: '19.8万',
     reason: '四季平价日常穿搭，尤其擅长一衣多穿和显高显瘦，面向学生和刚工作的年轻人，预算参考性很强。',
@@ -199,6 +207,7 @@ const creators = [
     tags: ['穿搭', '基础款', '长裤选购', '平价'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#8fc6df,#5b98bb)',
+    bg: asset('fashion-5.jpg'),
     word: '基础款',
     fans: '35.1万',
     reason: '挖平价基础款很有一套，优衣库系列和「不挑人长裤」这类选题对预算有限、又想穿得干净的人特别实用。',
@@ -213,6 +222,7 @@ const creators = [
     tags: ['穿搭', '平价百搭', '单品分享'],
     categories: ['穿搭', '平价好物'],
     cover: 'linear-gradient(135deg,#f2c877,#dda043)',
+    bg: asset('fashion-3.jpg'),
     word: '平价百搭',
     fans: '26.7万',
     reason: '把「平价又百搭」这件事做成了系列，上衣裤子、厚外套都是按件拆解，适合照着清单补齐基础衣橱。',
@@ -280,7 +290,9 @@ const dotColor = (f) => ({
 
 /* 本期精选 */
 .spotlight { display: grid; grid-template-columns: 300px 1fr; overflow: hidden; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 30px; }
-.spotlight-cover { position: relative; min-height: 250px; overflow: hidden; }
+.spotlight-cover { position: relative; min-height: 250px; overflow: hidden; background-size: cover; background-position: center; }
+/* 半透明色罩：盖在背景照片上，保证文字可读 */
+.cover-tint { position: absolute; inset: 0; z-index: 1; opacity: 0.52; }
 .spotlight-tag { position: absolute; top: 16px; left: 16px; z-index: 2; font-size: 11px; letter-spacing: 0.08em; color: #fff; background: rgba(0,0,0,0.22); backdrop-filter: blur(4px); padding: 5px 11px; border-radius: 999px; }
 .spotlight-word { position: absolute; bottom: 14px; right: 20px; z-index: 2; font-family: var(--serif); font-size: 54px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; }
 .spotlight-deco { position: absolute; border: 2px solid rgba(255,255,255,0.35); border-radius: 50%; }
@@ -310,10 +322,10 @@ const dotColor = (f) => ({
 .creator-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
 
 /* 封面 */
-.cover { position: relative; height: 78px; overflow: hidden; }
-.cover-index { position: absolute; top: 12px; left: 16px; font-family: var(--serif); font-size: 13px; letter-spacing: 0.12em; color: rgba(255,255,255,0.9); }
-.cover-word { position: absolute; bottom: 6px; right: 18px; font-family: var(--serif); font-size: 34px; font-weight: 600; color: rgba(255,255,255,0.85); letter-spacing: 0.05em; }
-.cover-ring { position: absolute; width: 120px; height: 120px; top: -50px; right: 70px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 50%; }
+.cover { position: relative; height: 78px; overflow: hidden; background-size: cover; background-position: center; }
+.cover-index { position: absolute; top: 12px; left: 16px; z-index: 2; font-family: var(--serif); font-size: 13px; letter-spacing: 0.12em; color: rgba(255,255,255,0.95); text-shadow: 0 1px 4px rgba(0,0,0,0.3); }
+.cover-word { position: absolute; bottom: 6px; right: 18px; z-index: 2; font-family: var(--serif); font-size: 34px; font-weight: 600; color: rgba(255,255,255,0.92); letter-spacing: 0.05em; text-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+.cover-ring { position: absolute; z-index: 2; width: 120px; height: 120px; top: -50px; right: 70px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 50%; }
 .cover-ring.ring2 { width: 70px; height: 70px; top: -18px; right: 120px; opacity: 0.6; }
 
 .card-main { padding: 0 20px 20px; display: flex; flex-direction: column; flex: 1; }

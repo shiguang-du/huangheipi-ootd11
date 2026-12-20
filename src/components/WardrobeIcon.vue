@@ -53,18 +53,33 @@
         </template>
 
         <!-- ===== 下装 ===== -->
-        <template v-else-if="art === 'bottom-pants' || art === 'bottom-jeans' || art === 'bottom-cargo'">
-          <path d="M32 16 L68 16 L71 86 L56 86 L50 46 L44 86 L29 86 Z" />
+        <!-- 工装裤：宽松裤腿 + 两个大立体口袋 + 束脚 -->
+        <template v-else-if="art === 'bottom-cargo'">
+          <path d="M28 16 L72 16 L76 84 L57 84 L50 46 L43 84 L24 84 Z" />
+          <rect x="28" y="16" width="44" height="7" rx="1.5" :fill="dark" stroke="none" opacity="0.55" />
+          <rect x="24" y="46" width="15" height="19" rx="2" :fill="dark" stroke="none" opacity="0.5" />
+          <rect x="61" y="46" width="15" height="19" rx="2" :fill="dark" stroke="none" opacity="0.5" />
+          <path d="M24 46 L39 46 L61 46 L76 46" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.6" />
+          <path d="M26 52 L37 52 M63 52 L74 52" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.2" />
+          <path d="M25 75 L42 75 M58 75 L75 75" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="2" />
+          <path d="M34 26 L32 72 M66 26 L68 72" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.4" />
+        </template>
+        <!-- 牛仔裤：修身后小脚 + 门襟 + 斜袋明线 -->
+        <template v-else-if="art === 'bottom-jeans'">
+          <path d="M32 16 L68 16 L66 86 L54 86 L50 50 L46 86 L34 86 Z" />
+          <rect x="32" y="16" width="36" height="6" rx="1.5" :fill="dark" stroke="none" opacity="0.6" />
+          <circle cx="50" cy="19" r="1.3" :fill="light" stroke="none" />
+          <path d="M50 22 L50 46" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="1.2" />
+          <path d="M33 24 Q39 34 44 36 M67 24 Q61 34 56 36" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="1.3" stroke-dasharray="2.5 2" />
+          <path d="M36 28 L38 84 M64 28 L62 84" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.2" stroke-dasharray="3 2" />
+          <path d="M36 58 L36 72 L43 72 L43 58 M64 58 L64 72 L57 72 L57 58" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.1" />
+        </template>
+        <!-- 直筒裤：简洁垂直裤腿 -->
+        <template v-else-if="art === 'bottom-pants'">
+          <path d="M32 16 L68 16 L69 86 L55 86 L50 48 L45 86 L31 86 Z" />
           <rect x="32" y="16" width="36" height="7" rx="1.5" :fill="dark" stroke="none" opacity="0.55" />
           <path d="M38 26 L36 84 M62 26 L64 84" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.6" />
-          <template v-if="art === 'bottom-jeans'">
-            <path d="M34 25 L45 25 L43 34 L36 34 Z M55 25 L66 25 L64 34 L57 34 Z" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2" />
-            <path d="M50 46 L50 70" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1" />
-          </template>
-          <template v-if="art === 'bottom-cargo'">
-            <rect x="29" y="48" width="12" height="16" rx="2" fill="rgba(0,0,0,0.14)" stroke="none" />
-            <rect x="59" y="48" width="12" height="16" rx="2" fill="rgba(0,0,0,0.14)" stroke="none" />
-          </template>
+          <path d="M50 48 L50 84" fill="none" stroke="rgba(0,0,0,0.14)" stroke-width="1" />
         </template>
         <template v-else-if="art === 'bottom-skirt'">
           <path d="M36 18 L64 18 L84 82 Q50 90 16 82 Z" />
@@ -79,22 +94,40 @@
 
         <!-- ===== 外套 ===== -->
         <template v-else-if="art === 'outer-jacket' || art === 'outer-coat' || art === 'outer-vest' || art === 'outer-shirt'">
+          <!-- 马甲：无袖、V 领 -->
           <template v-if="art === 'outer-vest'">
-            <path d="M36 20 L44 16 L50 30 L56 16 L64 20 L70 34 L70 86 L30 86 L30 34 Z" />
-            <path d="M44 16 L50 42 L56 16" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.8" />
+            <path d="M36 20 L44 16 L50 32 L56 16 L64 20 L70 34 L70 88 L30 88 L30 34 Z" />
+            <path d="M44 16 L50 42 L56 16" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="1.8" />
+            <path d="M50 42 L50 86" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1" />
+            <circle cx="46" cy="56" r="1.2" fill="rgba(0,0,0,0.28)" stroke="none" />
+            <circle cx="54" cy="56" r="1.2" fill="rgba(0,0,0,0.28)" stroke="none" />
           </template>
+          <!-- 呢子大衣：长款过膝 + 大翻领 + 双排扣 + 腰带 -->
           <template v-else-if="art === 'outer-coat'">
-            <path d="M34 18 L44 14 L50 26 L56 14 L66 18 L84 30 L90 60 L80 64 L74 46 L74 92 L26 92 L26 46 L20 64 L10 60 L16 30 Z" />
-            <path d="M44 14 L50 30 L38 24 Z M56 14 L50 30 L62 24 Z" fill="rgba(255,255,255,0.32)" stroke="none" />
-            <path d="M50 30 L50 90" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1" />
-            <path d="M26 64 L74 64" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1.6" />
-            <circle cx="44" cy="52" r="1.3" fill="rgba(0,0,0,0.3)" stroke="none" />
-            <circle cx="56" cy="52" r="1.3" fill="rgba(0,0,0,0.3)" stroke="none" />
+            <path d="M34 16 L44 12 L50 26 L56 12 L66 16 L84 28 L90 58 L80 62 L74 46 L76 94 L24 94 L26 46 L20 62 L10 58 L16 28 Z" />
+            <path d="M44 12 L50 30 L36 22 Z M56 12 L50 30 L64 22 Z" fill="rgba(255,255,255,0.3)" stroke="none" />
+            <path d="M50 30 L50 92" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1" />
+            <path d="M26 62 L74 62" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="2.4" />
+            <circle cx="43" cy="46" r="1.4" fill="rgba(0,0,0,0.32)" stroke="none" />
+            <circle cx="57" cy="46" r="1.4" fill="rgba(0,0,0,0.32)" stroke="none" />
+            <circle cx="43" cy="76" r="1.4" fill="rgba(0,0,0,0.32)" stroke="none" />
+            <circle cx="57" cy="76" r="1.4" fill="rgba(0,0,0,0.32)" stroke="none" />
           </template>
+          <!-- 防晒衬衫：轻薄长款、窄翻领、敞开 -->
+          <template v-else-if="art === 'outer-shirt'">
+            <path d="M34 20 L44 16 L50 28 L56 16 L66 20 L80 30 L84 66 L74 68 L72 48 L72 88 L28 88 L28 48 L26 68 L16 66 L20 30 Z" />
+            <path d="M44 16 L50 30 L40 23 Z M56 16 L50 30 L60 23 Z" fill="rgba(255,255,255,0.4)" stroke="none" />
+            <path d="M50 30 L50 86" fill="none" stroke="rgba(0,0,0,0.16)" stroke-width="1" />
+            <path d="M34 34 L32 84 M66 34 L68 84" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.4" />
+          </template>
+          <!-- 牛仔夹克：短款 + 翻领 + 胸袋 + 明线 -->
           <template v-else>
-            <path d="M34 20 L44 16 L50 28 L56 16 L66 20 L82 32 L88 58 L78 62 L72 46 L72 84 L54 84 L50 50 L46 84 L28 84 L28 46 L22 62 L12 58 L18 32 Z" />
-            <path d="M44 16 L50 30 L40 24 Z M56 16 L50 30 L60 24 Z" fill="rgba(255,255,255,0.35)" stroke="none" />
-            <path d="M50 30 L50 66" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="1" />
+            <path d="M34 20 L44 16 L50 28 L56 16 L66 20 L82 30 L88 56 L78 60 L72 46 L72 72 L54 72 L50 48 L46 72 L28 72 L28 46 L22 60 L12 56 L18 30 Z" />
+            <path d="M44 16 L50 30 L40 23 Z M56 16 L50 30 L60 23 Z" fill="rgba(255,255,255,0.35)" stroke="none" />
+            <path d="M50 30 L50 70" fill="none" stroke="rgba(0,0,0,0.2)" stroke-width="1" />
+            <path d="M32 36 L42 36 L42 49 L33 49 Z M58 36 L68 36 L67 49 L58 49 Z" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-dasharray="2.5 2" />
+            <circle cx="50" cy="42" r="1.3" :fill="light" stroke="none" />
+            <circle cx="50" cy="58" r="1.3" :fill="light" stroke="none" />
           </template>
         </template>
 
