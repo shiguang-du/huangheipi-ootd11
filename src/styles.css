@@ -199,13 +199,13 @@ img { display: block; max-width: 100%; }
 }
 
 .btn-primary {
-  background: #6f7a5f;
-  color: #f6f3e8;
+  background: #3f6188;
+  color: #f4f4ec;
   border-color: var(--ink);
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.btn-primary:hover { background: #566046; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
+.btn-primary:hover { background: #2f4a6a; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink); }
 
 .btn-ghost {
   background: transparent;
