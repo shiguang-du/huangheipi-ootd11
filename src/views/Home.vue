@@ -1,5 +1,15 @@
 <template>
   <div class="container">
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span v-for="i in 2" :key="i" class="ticker-group">
+          <template v-for="(word, wi) in tickerWords" :key="wi">
+            <b>{{ word }}</b><i>✳</i>
+          </template>
+        </span>
+      </div>
+    </div>
+
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="rule"></span>PLAN 01 · 小预算变美计划</p>
@@ -40,6 +50,7 @@
             <i style="background: #1c1916"></i>
           </div>
         </div>
+        <div class="price-tag"><small>整套预算</small><b>¥96</b><span>GET THE LOOK</span></div>
       </div>
     </section>
 
@@ -56,6 +67,34 @@
         <strong>{{ scene.key }}</strong>
         <small>{{ scene.desc }}</small>
         <span class="scene-arrow">→</span>
+      </RouterLink>
+    </div>
+
+    <div class="section-title">
+      <h2>三套配色公式</h2>
+      <span>照着搭，基本不出错</span>
+    </div>
+    <div class="formula-grid">
+      <RouterLink v-for="f in formulas" :key="f.no" to="/mix" class="card formula-card">
+        <div class="formula-head">
+          <span class="formula-no">{{ f.no }}</span>
+          <span class="formula-scene">{{ f.scene }}</span>
+        </div>
+        <div class="formula-stack">
+          <figure v-for="(piece, pi) in f.pieces" :key="pi" class="formula-shot" :class="`fs-${pi}`">
+            <img :src="asset(piece.img)" :alt="piece.name" />
+          </figure>
+        </div>
+        <div class="formula-body">
+          <strong>{{ f.title }}</strong>
+          <p>{{ f.desc }}</p>
+          <div class="formula-foot">
+            <div class="formula-dots">
+              <i v-for="(c, ci) in f.colors" :key="ci" :style="{ background: c }"></i>
+            </div>
+            <span class="formula-price">约 <b>¥{{ f.price }}</b></span>
+          </div>
+        </div>
       </RouterLink>
     </div>
 
@@ -116,6 +155,47 @@ const scenes = [
   { key: '日常', en: 'DAILY', no: '02', desc: '舒服又耐看' },
   { key: '出游', en: 'OUTING', no: '03', desc: '拍照干净上镜' },
   { key: '约会', en: 'DATE', no: '04', desc: '低调有重点' }
+]
+
+const tickerWords = ['百元内也要好看', '黄黑皮友好配色', '按场景照着穿', '不追高价不焦虑', '小预算大变美']
+
+const formulas = [
+  {
+    no: '01 / CLASS', scene: '上课日',
+    title: '燕麦 + 深蓝，干净讲义气',
+    desc: '奶油色针织配深蓝直筒裤，早八体面又不费劲。',
+    price: 96,
+    colors: ['#b9a68c', '#2b3a6b', '#2e2e2e'],
+    pieces: [
+      { img: 'images/wardrobe/1.jpg', name: '燕麦针织开衫' },
+      { img: 'images/wardrobe/9.jpg', name: '深蓝直筒长裤' },
+      { img: 'images/wardrobe/20.jpg', name: '黑色帆布板鞋' }
+    ]
+  },
+  {
+    no: '02 / OUTING', scene: '出游拍照',
+    title: '姜黄 + 米白，上镜有重点',
+    desc: '姜黄背心叠米白衬衫，草帽一戴，照片很出片。',
+    price: 88,
+    colors: ['#c49a2c', '#eae0ce', '#b5895a'],
+    pieces: [
+      { img: 'images/wardrobe/6.jpg', name: '姜黄针织背心' },
+      { img: 'images/wardrobe/18.jpg', name: '米白防晒衬衫' },
+      { img: 'images/wardrobe/27.jpg', name: '编织草帽' }
+    ]
+  },
+  {
+    no: '03 / DATE', scene: '约会夜',
+    title: '酒红 + 灰裙，低调有气色',
+    desc: '酒红条纹针织配灰百褶裙，项链点睛，温柔加分。',
+    price: 104,
+    colors: ['#9c3b42', '#8a8a8a', '#c9a24a'],
+    pieces: [
+      { img: 'images/wardrobe/5.jpg', name: '酒红条纹针织衫' },
+      { img: 'images/wardrobe/11.jpg', name: '灰色百褶半裙' },
+      { img: 'images/wardrobe/24.jpg', name: '金色细项链' }
+    ]
+  }
 ]
 
 const stats = ref({})
@@ -315,6 +395,103 @@ onMounted(async () => {
   box-shadow: 0 0 0 1px rgba(36, 28, 22, 0.1);
 }
 
+/* ---------- 顶部跑马灯 ---------- */
+.ticker {
+  overflow: hidden;
+  margin: 6px 0 26px;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--ink);
+  transform: rotate(-0.5deg);
+}
+
+.ticker-track { display: flex; width: max-content; animation: ticker-move 34s linear infinite; }
+.ticker-group { display: inline-flex; align-items: center; flex-shrink: 0; }
+.ticker-group b {
+  padding: 8px 0;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+}
+.ticker-group i {
+  margin: 0 30px;
+  color: #e7a17c;
+  font-size: 11px;
+  font-style: normal;
+}
+@keyframes ticker-move { to { transform: translateX(-50%); } }
+
+/* ---------- 价格贴纸 ---------- */
+.price-tag {
+  position: absolute;
+  left: 2%;
+  bottom: 6%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 9px 16px 8px;
+  background: #e9c98a;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 rgba(28, 25, 22, 0.22);
+  transform: rotate(-7deg);
+}
+.price-tag small { font-size: 9px; letter-spacing: 0.14em; color: #6b5220; }
+.price-tag b { font-family: var(--serif); font-size: 26px; line-height: 1.05; color: var(--ink); }
+.price-tag span { font-size: 8px; letter-spacing: 0.16em; color: #6b5220; }
+
+/* ---------- 配色公式卡片 ---------- */
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.formula-card {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.formula-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+
+.formula-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.formula-no { font-family: var(--serif); font-size: 11px; letter-spacing: 0.16em; color: var(--accent-dark); }
+.formula-scene { font-size: 11px; color: var(--muted); }
+
+.formula-stack { position: relative; height: 210px; background: var(--paper-2); }
+.formula-shot {
+  position: absolute;
+  margin: 0;
+  border: 4px solid #fffdf8;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--ink), 3px 4px 0 rgba(28, 25, 22, 0.14);
+  overflow: hidden;
+}
+.formula-shot img { width: 100%; height: 100%; object-fit: cover; }
+.formula-shot.fs-0 { width: 52%; height: 68%; left: 6%; top: 8%; transform: rotate(-3deg); z-index: 2; }
+.formula-shot.fs-1 { width: 46%; height: 78%; right: 5%; top: 4%; transform: rotate(2deg); z-index: 1; }
+.formula-shot.fs-2 { width: 40%; height: 44%; right: 12%; bottom: 3%; transform: rotate(-4deg); z-index: 3; }
+
+.formula-body { padding: 15px 16px 16px; }
+.formula-body strong { display: block; font-size: 15px; color: var(--ink); margin-bottom: 5px; }
+.formula-body p { margin: 0 0 13px; font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+.formula-foot { display: flex; align-items: center; justify-content: space-between; }
+.formula-dots { display: flex; gap: 5px; }
+.formula-dots i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(36, 28, 22, 0.12); }
+.formula-price { font-size: 11px; color: var(--muted); }
+.formula-price b { font-family: var(--serif); font-size: 18px; color: var(--accent-dark); }
+
 /* ---------- 自由搭配横幅 ---------- */
 .mix-banner {
   display: flex;
@@ -414,6 +591,7 @@ onMounted(async () => {
   .hero { grid-template-columns: 1fr; gap: 34px; padding-bottom: 36px; }
   .hero-collage { height: 360px; max-width: 520px; }
   .notes-grid { grid-template-columns: 1fr; }
+  .formula-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 720px) {
