@@ -2,7 +2,7 @@
 
 面向预算有限、想穿得干净精神的黄黑皮学生群体。按「上课 / 日常 / 出游 / 约会」场景给出可照着穿的整体方案：衣服、底妆、口红、配饰、耳机一次配齐，只推低饱和暖色与百元内平价选项，每条都写清「适合理由 + 避雷点」，不承诺变白、不制造容貌焦虑。
 
-> 技术架构：**Vue 3 + Vite + Vue Router + Pinia** 前端，**Supabase（PostgreSQL + Auth + RLS）** 作为后端服务与数据库，**GitHub Actions** 自动构建部署到 **GitHub Pages**。
+> 技术架构：**Vue 3 + Vite + Vue Router + Pinia** 前端，**Supabase Edge Function（统一后端 API 网关）** 作为服务端中间层，**Supabase PostgreSQL + Auth** 作为数据库与认证，**GitHub Actions** 自动构建部署到 **GitHub Pages**。前端不直连数据库，所有业务数据的增删改查都经后端网关完成。
 
 ---
 
@@ -31,12 +31,13 @@
 | 层次 | 技术 | 理由 |
 |---|---|---|
 | 前端 | Vue 3 + Vite + Vue Router + Pinia | 组件化、路由与状态管理清晰，构建快，适配多页面交互 |
-| 接口封装 | `src/api/index.js`（axios 风格） | 统一封装数据访问，页面组件只调用 `api.get/post/put/delete`，便于维护 |
-| 后端服务 | Supabase Auth + PostgREST + RLS + Postgres 函数 | 托管式后端，免运维；认证、权限、数据库一体，免费额度足够课程项目 |
-| 数据库 | PostgreSQL（Supabase 默认数据库） | 主流关系型数据库，支持主键 / 外键 / 索引、行级安全策略 |
+| 接口封装 | `src/api/index.js`（axios 风格） | 只负责向后端网关发 HTTP 请求，页面组件统一调用 `api.get/post/put/delete`，不接触数据库 |
+| 后端网关 | Supabase Edge Function（`supabase/functions/api/index.ts`） | 真正的服务端中间层：统一处理所有业务数据的增删改查，用 service_role 访问数据库，并在服务端完成身份与权限校验，前端不直连数据库 |
+| 数据库 | PostgreSQL（Supabase 默认数据库）+ RLS + Postgres 函数 | 主流关系型数据库，支持主键 / 外键 / 索引、行级安全策略；网关之外再保留 RLS 作为纵深防御 |
+| 认证 | Supabase Auth | 负责登录 / 注册 / 会话签发 JWT；网关校验该 JWT 识别用户身份 |
 | 部署 | GitHub Pages + GitHub Actions | 免费、公网可访问，push 自动构建部署，配置用 Repository Variables 管理 |
 
-> 按课程「数据库由后端统一访问」的规范，数据访问统一收敛在 `src/api/index.js` 这一层，通过 Supabase 提供的 REST / Auth 接口完成，页面组件不直接操作数据库表。
+> **满足课程「数据库由后端统一访问、前端不直连数据库」的要求**：前端源码中不含任何 `supabase.from()` / `supabase.rpc()` 数据表操作，所有业务数据读写都通过 `src/api/index.js` 发往后端网关 `supabase/functions/api`，由网关在服务端统一访问数据库并鉴权。前端保留的 `supabase.auth.*` 仅为登录 / 注册 / 会话等认证服务调用，不直接查询数据表。
 
 ## 4. 数据库设计
 
@@ -62,7 +63,7 @@
 
 ## 5. 接口与页面路由
 
-数据访问统一封装在 `src/api/index.js`，对外暴露 `api.get/post/put/patch/delete`，主要资源：
+前端数据访问统一封装在 `src/api/index.js`，对外暴露 `api.get/post/put/patch/delete`；这些方法只向后端网关 `supabase/functions/api` 发 HTTP 请求，由网关统一访问数据库。主要资源：
 
 | 资源 | 能力 |
 |---|---|
@@ -100,6 +101,13 @@ npm run build             # 构建到 dist/
 
 - **公网地址**：<https://shiguang-du.github.io/huangheipi-ootd11/>
 - **部署方式**：GitHub 仓库 `shiguang-du/huangheipi-ootd11` → Actions 工作流 `.github/workflows/deploy-pages.yml`，push 到 `master` 自动构建并发布到 GitHub Pages（Pages Source 设为 GitHub Actions）。
+- **后端网关部署**（`supabase/functions/api/index.ts`）：用 Supabase CLI 部署一次，关闭网关层 JWT 校验，由网关内部自行鉴权：
+  ```bash
+  supabase login
+  supabase link --project-ref <项目REF>
+  supabase functions deploy api --no-verify-jwt
+  ```
+  网关所需的 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 由 Supabase 运行时自动注入，**无需也不得写入仓库或前端**。service_role 是服务端密钥，仅在 Edge Function 内使用；更新网关代码后重新执行 `functions deploy` 即可。
 - **SPA 回退**：`public/404.html` 把子路径请求转交 `index.html`，由 Vue Router 还原路由，解决 GitHub Pages 刷新子页面 404 的问题；`index.html` 设置了 no-cache，避免旧版本缓存。
 - **环境变量管理**：
   - 本地：复制 `.env.example` 为 `.env` 填入真实值；`.env` 与 `.env.production` 均被 `.gitignore` 忽略，**不提交到仓库**。

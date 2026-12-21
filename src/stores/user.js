@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { supabase } from '../lib/supabase'
+import api from '../api'
 import { showToast } from '../utils'
 
 // 用「用户名」登录：映射成合成邮箱走 Supabase Auth，用户无感
@@ -22,12 +23,16 @@ export const useUserStore = defineStore('user', {
 
   actions: {
     async loadProfile() {
-      const { data } = await supabase.auth.getUser()
-      const uid = data?.user?.id
-      if (!uid) { this.user = null; return }
-      const { data: profile } = await supabase.from('users').select('id, username, role').eq('id', uid).maybeSingle()
-      this.user = profile || null
-      this.token = data?.session?.access_token || ''
+      const { data } = await supabase.auth.getSession()
+      const token = data?.session?.access_token || ''
+      if (!token) { this.user = null; this.token = ''; return }
+      this.token = token
+      // 用户资料改由后端网关返回，前端不再直连 users 表
+      try {
+        this.user = await api.get('/me/profile') || null
+      } catch {
+        this.user = null
+      }
     },
 
     async init() {
@@ -95,14 +100,8 @@ export const useUserStore = defineStore('user', {
     },
 
     async updateUsername(username) {
-      const { data } = await supabase.auth.getUser()
-      const uid = data?.user?.id
-      const uname = String(username || '').trim()
-      if (!/^[\w\u4e00-\u9fa5]{2,16}$/.test(uname)) throw new Error('用户名需为 2-16 位中文、字母、数字或下划线')
-      const { data: dup } = await supabase.from('users').select('id').eq('username', uname).neq('id', uid).maybeSingle()
-      if (dup) throw new Error('这个用户名已经有人用了')
-      const { data: profile, error } = await supabase.from('users').update({ username: uname }).eq('id', uid).select().maybeSingle()
-      if (error) throw new Error('修改失败，请稍后再试')
+      // 校验与重名检查都在后端网关完成，前端不再直连 users 表
+      const profile = await api.put('/me/profile', { username })
       this.user = profile
       showToast('昵称改好啦')
     }
