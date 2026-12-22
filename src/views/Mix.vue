@@ -98,7 +98,7 @@
           <h2>保存这套搭配</h2>
           <div class="field"><label>搭配名字</label><input v-model="form.title" class="input" placeholder="例如：周一早八干净通勤" /></div>
           <div class="field"><label>备注（可选）</label><textarea v-model="form.note" class="textarea" placeholder="记下今天的心情或场合～"></textarea></div>
-          <label class="checkline"><input v-model="form.is_public" type="checkbox" /> 同步到搭配广场，给大家参考</label>
+          <label class="checkline"><input v-model="form.is_public" type="checkbox" /> 同步到搭配广场（需管理员审核通过后公开）</label>
           <button class="btn btn-primary" style="width: 100%; margin-top: 12px;" :disabled="saving" @click="saveOutfit">
             {{ saving ? '保存中…' : '保存到我的搭配' }}
           </button>
@@ -108,7 +108,7 @@
 
     <div class="section-title">
       <h2>搭配广场</h2>
-      <span>看看大家怎么配</span>
+      <span>已通过审核的公开搭配</span>
     </div>
     <div class="tabs">
       <button class="tab" :class="{ active: feedTab === 'public' }" @click="feedTab = 'public'; loadFeed()">大家搭配</button>
@@ -141,6 +141,11 @@
         </div>
 
         <p v-if="outfit.note" class="feed-note">{{ outfit.note }}</p>
+        <div v-if="feedTab === 'mine'" class="feed-status">
+          <span class="chip" :class="statusChipClass(outfit.status)">{{ statusChipText(outfit.status) }}</span>
+          <span v-if="outfit.status === 'rejected'" class="feed-status-tip">未通过审核，仅自己可见</span>
+          <span v-else-if="outfit.status === 'pending'" class="feed-status-tip">管理员审核中，暂未公开</span>
+        </div>
         <div class="card-foot">
           <span>@{{ outfit.author_name }} · 赞 {{ outfit.likes }}</span>
           <span>{{ outfit.created_at }}</span>
@@ -148,6 +153,7 @@
         <div class="form-actions" style="margin-top: 10px;">
           <button class="btn btn-ghost btn-sm" @click="applyOutfit(outfit)">套用这套</button>
           <button v-if="userStore.isLogin" class="btn btn-ghost btn-sm" @click="likeOutfit(outfit.id)">点赞</button>
+          <button v-if="feedTab === 'mine' && outfit.status !== 'approved'" class="btn btn-ghost btn-sm" @click="resubmitOutfit(outfit.id)">重新提交</button>
           <button v-if="feedTab === 'mine'" class="btn btn-danger btn-sm" @click="removeOutfit(outfit.id)">删除</button>
         </div>
       </div>
@@ -236,6 +242,13 @@ function outfitTotal(outfit) {
   return kinds.reduce((sum, k) => sum + (outfit[k.field] ? Number(outfit[k.priceField] || 0) : 0), 0)
 }
 
+function statusChipText(status) {
+  return status === 'approved' ? '已通过' : status === 'pending' ? '审核中' : '未通过'
+}
+function statusChipClass(status) {
+  return status === 'approved' ? 'accent' : status === 'pending' ? 'warn' : 'danger'
+}
+
 function enrichOutfit(outfit) {
   return kinds.reduce((acc, k) => {
     const piece = wardrobe.value.find((item) => item.id === outfit[k.field])
@@ -271,7 +284,7 @@ async function saveOutfit() {
     const payload = { title: form.title || `${scene.value} · 我的搭配`, scene: scene.value, season: season.value, note: form.note, is_public: form.is_public }
     for (const k of kinds) payload[k.field] = selected[k.key]?.id || null
     await api.post('/outfits', payload)
-    showToast(form.is_public ? '已保存并同步到广场' : '已保存到我的搭配')
+    showToast(form.is_public ? '已提交审核，通过后将出现在搭配广场' : '已保存到我的搭配')
     form.title = ''
     form.note = ''
     feedTab.value = 'mine'
@@ -296,6 +309,16 @@ async function likeOutfit(id) {
   try {
     await api.post(`/outfits/${id}/like`)
     showToast('点赞成功')
+    await loadFeed()
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
+async function resubmitOutfit(id) {
+  try {
+    await api.put(`/outfits/${id}/resubmit`)
+    showToast('已重新提交审核')
     await loadFeed()
   } catch (error) {
     showToast(errMessage(error))
@@ -363,6 +386,10 @@ onMounted(async () => {
 .feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 70px; align-items: center; }
 .feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.feed-status { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+.feed-status-tip { font-size: 12px; color: var(--muted); }
+.chip.warn { background: #fff3d6; color: #8a5a00; }
+.chip.danger { background: #fde7e5; color: #b3261e; }
 .price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
 @media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .mix-bottom { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tryon-row { grid-template-columns: 200px 1fr; } }
 @media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } .tryon-row { grid-template-columns: 1fr; } }

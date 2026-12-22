@@ -2,6 +2,8 @@
 -- 平价穿搭好物局 · 小麦肤色穿搭美妆助手 · Supabase 初始化脚本
 -- 用法：Supabase Dashboard → SQL Editor → 粘贴本文件全部内容 → Run（运行一次即可）
 -- 说明：建 7 张表 + 管理员触发器 + RLS 行级安全 + 社区种子数据
+-- 审核：自由搭配（outfits）带 status（pending/approved/rejected），
+--       公开搭配需管理员审核通过后才进入搭配广场。
 -- ============================================================
 
 -- ---------- 1. 表结构 ----------
@@ -98,9 +100,13 @@ create table if not exists public.outfits (
   audio_id bigint references public.wardrobe_items(id) on delete set null,
   note text not null default '',
   is_public int not null default 1,
+  status text not null default 'approved' check (status in ('pending','approved','rejected')),
   likes int not null default 0,
   created_at timestamptz not null default now()
 );
+
+-- 兼容升级：已存在的 outfits 表补上审核状态列（全新安装时上面建表已含该列，此处跳过）
+alter table public.outfits add column if not exists status text not null default 'approved' check (status in ('pending','approved','rejected'));
 
 create index if not exists idx_looks_status_scene on public.looks(status, scene);
 create index if not exists idx_looks_budget on public.looks(budget);
@@ -110,7 +116,8 @@ create index if not exists idx_favorites_user on public.favorites(user_id);
 create index if not exists idx_favorites_look on public.favorites(look_id);
 create index if not exists idx_comments_look on public.comments(look_id);
 create index if not exists idx_wardrobe_kind on public.wardrobe_items(kind);
-create index if not exists idx_outfits_public on public.outfits(is_public, id);
+create index if not exists idx_outfits_public on public.outfits(is_public, status, id);
+create index if not exists idx_outfits_status on public.outfits(status);
 
 -- ---------- 2. 管理员判断函数（供 RLS 使用） ----------
 
@@ -125,7 +132,7 @@ create or replace function public.like_outfit(target_id bigint) returns void
 language plpgsql security definer
 as $$
 begin
-  update public.outfits set likes = likes + 1 where id = target_id and is_public = 1;
+  update public.outfits set likes = likes + 1 where id = target_id and is_public = 1 and status = 'approved';
 end;
 $$;
 
@@ -140,7 +147,7 @@ as $$
   group by l.look_id;
 $$;
 
--- ---------- 3. 新用户触发器（建 profile，admin01 自动设为管理员） ----------
+-- ---------- 3. 新用户触发器（建 profile，默认普通用户） ----------
 
 create or replace function public.handle_new_user()
 returns trigger
@@ -151,7 +158,7 @@ declare
 begin
   uname := coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1));
   insert into public.users (id, username, role)
-  values (new.id, uname, case when uname = 'admin01' then 'admin' else 'user' end)
+  values (new.id, uname, 'user')
   on conflict (id) do nothing;
   return new;
 end;
@@ -223,10 +230,10 @@ create policy "wardrobe_select" on public.wardrobe_items for select using (true)
 drop policy if exists "wardrobe_admin" on public.wardrobe_items;
 create policy "wardrobe_admin" on public.wardrobe_items for all using (is_admin()) with check (is_admin());
 
--- outfits
+-- outfits：广场仅公开且审核通过；作者可看自己全部；管理员可看全部
 drop policy if exists "outfits_select" on public.outfits;
 create policy "outfits_select" on public.outfits for select
-  using (is_public = 1 or is_admin() or user_id = auth.uid());
+  using ((is_public = 1 and status = 'approved') or is_admin() or user_id = auth.uid());
 drop policy if exists "outfits_insert" on public.outfits;
 create policy "outfits_insert" on public.outfits for insert with check (auth.uid() = user_id);
 drop policy if exists "outfits_update" on public.outfits;
@@ -413,5 +420,8 @@ $$;
 -- ============================================================
 -- 完成。现在可以：
 --  1) 在应用里注册账号（普通用户任意用户名）
---  2) 注册用户名 admin01 → 自动成为管理员，可进 /admin 管理后台
+--  2) 设置管理员：让某用户先注册登录，再到 SQL Editor 执行
+--       update public.users set role = 'admin' where username = '你的用户名';
+--  3) 审核自由搭配：用户勾选"同步到广场"的搭配先进入待审核(pending)，
+--     管理员在「管理后台 → 自由搭配审核」中通过/拒绝；仅 approved 出现在广场。
 -- ============================================================

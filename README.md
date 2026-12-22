@@ -19,8 +19,8 @@
 |---|---|
 | 游客 | 浏览搭配方案与平价好物，按场景 / 季节 / 预算 / 关键词筛选，查看详情与留言，浏览 B 站灵感页 |
 | 普通用户 | 注册登录、收藏方案、发表评论、发布搭配与好物、管理自己的投稿 |
-| 自由搭配 | 从 34 件衣橱单品中挑选上衣、下装、外套、鞋履、配饰、包袋、耳机，实时渲染人物上身效果，自动计算预算与配色友好度、汇总理由与避雷；可保存到「我的搭配」或同步到搭配广场，支持套用与点赞 |
-| 管理员 | 查看统计数据、下架 / 恢复内容、管理评论 |
+| 自由搭配 | 从 34 件衣橱单品中挑选上衣、下装、外套、鞋履、配饰、包袋、耳机，实时渲染人物上身效果，自动计算预算与配色友好度、汇总理由与避雷；可保存到「我的搭配」或申请同步到搭配广场（需管理员审核通过），支持套用与点赞，被拒后可重新提交 |
+| 管理员 | 审核自由搭配投稿（通过 / 拒绝 / 下架）、查看统计数据、下架 / 恢复搭配方案与好物、管理评论 |
 
 **页面（12 个）**：首页、搭配方案、方案详情、平价好物、好物详情、自由搭配、B 站灵感、我的收藏、个人中心、管理后台、登录、注册。手机与桌面自适应。
 
@@ -51,11 +51,11 @@
 | `favorites` | 收藏 | 联合唯一 `(user_id, look_id)`，外键分别指向用户与方案 |
 | `comments` | 评论 | 外键 `look_id → looks`、`user_id → users` |
 | `wardrobe_items` | 衣橱单品 | 主键 `id`，`kind`（部位）、`art`（SVG 图形）、颜色名与色值、价格、场景、季节 |
-| `outfits` | 用户自由搭配 | 主键 `id`，外键 `user_id → users`，7 个单品外键分别指向 `wardrobe_items` |
+| `outfits` | 用户自由搭配 | 主键 `id`，外键 `user_id → users`，7 个单品外键分别指向 `wardrobe_items`；`is_public` 是否申请公开，`status`（pending/approved/rejected）审核状态，仅「公开且通过」进入广场 |
 
-**索引**：`idx_looks_status_scene`、`idx_looks_budget`、`idx_items_category`、`idx_items_status`、`idx_favorites_user`、`idx_favorites_look`、`idx_comments_look`、`idx_wardrobe_kind`、`idx_outfits_public` 等。
+**索引**：`idx_looks_status_scene`、`idx_looks_budget`、`idx_items_category`、`idx_items_status`、`idx_favorites_user`、`idx_favorites_look`、`idx_comments_look`、`idx_wardrobe_kind`、`idx_outfits_public`、`idx_outfits_status` 等。
 
-**RLS 权限**：已发布（approved）内容所有人可读，用户只能改自己的投稿，管理员可管理全部内容；`is_admin()`、`like_outfit()`、`fav_counts()` 等 Postgres 函数支撑权限判断与统计。表与函数均对 `anon` / `authenticated` 做了 GRANT 授权。
+**RLS 权限**：已发布（approved）内容所有人可读，用户只能改自己的投稿，管理员可管理全部内容；自由搭配的广场读权限为 `is_public = 1 且 status = 'approved'`，作者可看自己全部搭配、管理员可看全部。`is_admin()`、`like_outfit()`、`fav_counts()` 等 Postgres 函数支撑权限判断与统计（`like_outfit` 仅允许给已通过的公开搭配点赞）。表与函数均对 `anon` / `authenticated` 做了 GRANT 授权。
 
 初始化数据：12 套搭配、21 件好物、34 件衣橱单品。
 
@@ -71,9 +71,9 @@
 | `/looks` | 搭配列表（搜索 / 筛选 / 分页 / 排序）、详情、发布、编辑、删除、收藏、评论 |
 | `/items` | 好物列表（搜索 / 筛选 / 分页）、详情、发布、编辑、删除 |
 | `/wardrobe` | 衣橱单品（分类 / 场景 / 季节筛选） |
-| `/outfits` | 搭配广场、保存搭配、点赞、删除 |
-| `/me/*` | 我的收藏 / 投稿 / 数据概览 / 搭配 |
-| `/admin/*` | 管理概览、内容审核、评论管理 |
+| `/outfits` | 搭配广场（仅已通过审核）、保存搭配（公开搭配进待审核）、点赞、删除、被拒后重新提交审核 |
+| `/me/*` | 我的收藏 / 投稿 / 数据概览 / 搭配（含审核状态） |
+| `/admin/*` | 管理概览、自由搭配审核、搭配方案 / 好物审核、评论管理 |
 
 前端路由（`src/router/index.js`）：`/`、`/looks`、`/look/:id`、`/items`、`/item/:id`、`/mix`、`/creators`、`/saved`、`/profile`、`/admin`、`/login`、`/register`。`/saved`、`/profile`、`/admin` 设有登录 / 管理员守卫。
 
@@ -92,10 +92,24 @@ npm run build             # 构建到 dist/
 
 | 账号 | 密码 | 角色 | 用途 |
 |---|---|---|---|
-| `student01` | `123456` | 普通用户 | 收藏、评论、投稿搭配与好物 |
-| `admin01` | `123456` | 管理员 | 查看管理概览、下架 / 恢复内容、管理评论 |
+| `student01` | `123456` | 普通用户 | 收藏、评论、投稿搭配与好物，测试自由搭配提交审核 |
+| 由普通用户提升 | 同该用户密码 | 管理员 | 登录后在「管理后台 → 自由搭配审核」通过 / 拒绝公开搭配 |
 
-> 登录时直接填用户名即可（内部映射为合成邮箱 `用户名@local.hh` 走 Supabase Auth）。`admin01` 由注册触发器自动设为管理员。账号密码已实测可登录，如失效可在 Supabase Dashboard → Authentication 中重置。
+> 登录时直接填用户名即可（内部映射为合成邮箱 `用户名@local.hh` 走 Supabase Auth）。账号密码已实测可登录，如失效可在 Supabase Dashboard → Authentication 中重置。
+
+**设置管理员**：先用任一账号注册并登录一次，再到 Supabase Dashboard → SQL Editor 执行：
+
+```sql
+update public.users set role = 'admin' where username = '你的用户名';
+```
+
+刷新页面后导航栏出现「管理后台」入口，进入后默认停在「自由搭配审核」页。撤销管理员：
+
+```sql
+update public.users set role = 'user' where username = '你的用户名';
+```
+
+> 管理员权限由服务端根据用户 `role` 判定（见网关 `requireAdmin` 与 RLS `is_admin()`），前端仅据此显示入口，不能靠隐藏按钮绕过鉴权。
 
 ## 8. 部署上线与运维
 
@@ -107,7 +121,8 @@ npm run build             # 构建到 dist/
   supabase link --project-ref <项目REF>
   supabase functions deploy api --no-verify-jwt
   ```
-  网关所需的 `SUPABASE_URL`、`SUPABASE_SERVICE_ROLE_KEY` 由 Supabase 运行时自动注入，**无需也不得写入仓库或前端**。service_role 是服务端密钥，仅在 Edge Function 内使用；更新网关代码后重新执行 `functions deploy` 即可。
+  网关所需的 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（或 publishable key）由 Supabase 运行时自动注入，**无需也不得写入仓库或前端**。网关用调用者 JWT 访问数据库，权限由 RLS 兜底，不依赖 service_role；更新网关代码后重新执行 `functions deploy` 即可。
+- **自由搭配审核升级**：已部署的旧项目需在 Supabase SQL Editor 执行一次 `supabase/migration_outfit_review.sql`（幂等，可重复运行），并重新部署网关 `supabase functions deploy api --no-verify-jwt`；全新项目直接运行 `setup.sql` 即可，无需迁移脚本。
 - **SPA 回退**：`public/404.html` 把子路径请求转交 `index.html`，由 Vue Router 还原路由，解决 GitHub Pages 刷新子页面 404 的问题；`index.html` 设置了 no-cache，避免旧版本缓存。
 - **环境变量管理**：
   - 本地：复制 `.env.example` 为 `.env` 填入真实值；`.env` 与 `.env.production` 均被 `.gitignore` 忽略，**不提交到仓库**。
@@ -121,7 +136,7 @@ npm run build             # 构建到 dist/
 ## 9. 答辩要点
 
 - **需求**：学生党黄黑皮穿搭美妆信息碎片、高价推荐多、缺少适配理由；本站整合成场景化方案。
-- **功能**：浏览 / 筛选 / 详情 / 收藏 / 评论 / 发布完整闭环；自由搭配器逐件挑选并渲染上身效果，计算预算与配色友好度；普通用户与管理员两类权限。
+- **功能**：浏览 / 筛选 / 详情 / 收藏 / 评论 / 发布完整闭环；自由搭配器逐件挑选并渲染上身效果，计算预算与配色友好度；公开搭配先进入待审核，管理员在后台通过 / 拒绝 / 下架，被拒后可重新提交，仅审核通过者进入广场；普通用户与管理员两类权限。
 - **设计**：Vue3 组件化页面、Pinia 管理登录态、统一接口封装；7 张表支撑用户、内容、互动与搭配，ER 关系见第 4 节。
 - **技术栈**：Vue3 + Vite 适合多页面交互；Supabase 提供 Auth / 数据库 / RLS，免运维且合规；PostgreSQL 为主流关系型数据库；GitHub Pages + Actions 免费公网部署。
 - **运维**：环境变量通过本地 `.env` 与 GitHub Variables 管理，构建 / 运行日志可查，数据库有备份方案，代码可 Git 回滚。

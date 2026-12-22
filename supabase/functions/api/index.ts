@@ -122,7 +122,7 @@ async function stats(ctx: Ctx) {
     ctx.admin.from("looks").select("id", { count: "exact", head: true }).eq("status", "approved"),
     ctx.admin.from("items").select("id", { count: "exact", head: true }).eq("status", "approved"),
     ctx.admin.from("wardrobe_items").select("id", { count: "exact", head: true }),
-    ctx.admin.from("outfits").select("id", { count: "exact", head: true }).eq("is_public", 1),
+    ctx.admin.from("outfits").select("id", { count: "exact", head: true }).eq("is_public", 1).eq("status", "approved"),
   ])
   return { looks: looks.count || 0, items: items.count || 0, wardrobe: wardrobe.count || 0, outfits: outfits.count || 0, scenes: [] }
 }
@@ -384,7 +384,7 @@ async function wardrobe(ctx: Ctx, params: any = {}) {
 async function outfitsList(ctx: Ctx, params: any = {}) {
   const page = Math.max(1, Number(params.page) || 1)
   const pageSize = Math.min(50, Math.max(1, Number(params.pageSize) || 12))
-  let q = ctx.admin.from("outfits").select("*, author:users(username)", { count: "exact" }).eq("is_public", 1)
+  let q = ctx.admin.from("outfits").select("*, author:users(username)", { count: "exact" }).eq("is_public", 1).eq("status", "approved")
   if (params.scene) q = q.eq("scene", params.scene)
   q = q.order("id", { ascending: false }).range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1)
   const { data, count, error } = await q
@@ -409,6 +409,8 @@ async function createOutfit(ctx: Ctx, body: any = {}) {
     season: String(body.season || "").trim().slice(0, 20) || "四季",
     note: String(body.note || "").trim().slice(0, 300),
     is_public: body.is_public === false ? 0 : 1,
+    // 公开搭配需管理员审核通过后才进入广场；私有搭配直接生效
+    status: body.is_public === false ? "approved" : "pending",
   }
   for (const field of outfitKinds) {
     const raw = body[field]
@@ -417,7 +419,11 @@ async function createOutfit(ctx: Ctx, body: any = {}) {
   if (!row.top_id && !row.bottom_id) fail("至少选一件上衣或下装")
   const { data, error } = await ctx.admin.from("outfits").insert(row).select().single()
   if (error) fail("保存失败：" + error.message)
-  return { id: data.id, message: row.is_public ? "搭配已保存到广场" : "搭配已保存到我的衣橱" }
+  return {
+    id: data.id,
+    status: row.status,
+    message: row.is_public ? "搭配已提交审核，通过后将出现在搭配广场" : "搭配已保存到我的衣橱",
+  }
 }
 
 async function deleteOutfit(ctx: Ctx, id: any) {
@@ -430,6 +436,18 @@ async function deleteOutfit(ctx: Ctx, id: any) {
   return { message: "已删除" }
 }
 
+async function resubmitOutfit(ctx: Ctx, id: any) {
+  const u = requireUser(ctx)
+  const { data: cur } = await ctx.admin.from("outfits").select("user_id").eq("id", id).maybeSingle()
+  if (!cur) fail("搭配不存在", 404)
+  if (!isOwnerOrAdmin(ctx, cur.user_id)) fail("只能重新提交自己的搭配", 403)
+  const { error } = await ctx.admin.from("outfits")
+    .update({ is_public: 1, status: "pending" })
+    .eq("id", id)
+  if (error) fail("提交失败：" + error.message)
+  return { message: "已重新提交审核" }
+}
+
 async function likeOutfit(ctx: Ctx, id: any) {
   requireUser(ctx)
   const { error } = await ctx.admin.rpc("like_outfit", { target_id: Number(id) })
@@ -440,17 +458,19 @@ async function likeOutfit(ctx: Ctx, id: any) {
 // ---------- 管理员 ----------
 async function adminOverview(ctx: Ctx) {
   requireAdmin(ctx)
-  const [users, looks, items, comments, pendingL, pendingI] = await Promise.all([
+  const [users, looks, items, comments, pendingL, pendingI, pendingO] = await Promise.all([
     ctx.admin.from("users").select("id", { count: "exact", head: true }),
     ctx.admin.from("looks").select("id", { count: "exact", head: true }),
     ctx.admin.from("items").select("id", { count: "exact", head: true }),
     ctx.admin.from("comments").select("id", { count: "exact", head: true }),
     ctx.admin.from("looks").select("id", { count: "exact", head: true }).eq("status", "pending"),
     ctx.admin.from("items").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    ctx.admin.from("outfits").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ])
   return {
     users: users.count || 0, looks: looks.count || 0, items: items.count || 0,
     comments: comments.count || 0, pendingLooks: pendingL.count || 0, pendingItems: pendingI.count || 0,
+    pendingOutfits: pendingO.count || 0,
   }
 }
 
@@ -476,11 +496,28 @@ async function adminItems(ctx: Ctx, params: any = {}) {
   return { list: (data || []).map((r: any) => ({ ...r, author_name: authorName(r) })) }
 }
 
+async function adminOutfits(ctx: Ctx, params: any = {}) {
+  requireAdmin(ctx)
+  const status = params.status || "pending"
+  let q = ctx.admin.from("outfits").select("*, author:users(username)")
+  if (status !== "all") q = q.eq("status", status)
+  q = q.order("id", { ascending: false })
+  const { data, error } = await q
+  if (error) fail("加载失败：" + error.message)
+  return {
+    list: (data || []).map((r: any) => ({
+      ...r,
+      author_name: r.author?.username || "社区精选",
+      created_at: fmtDate(r.created_at),
+    })),
+  }
+}
+
 async function adminSetStatus(ctx: Ctx, type: string, id: any, body: any = {}) {
   requireAdmin(ctx)
   const status = String(body.status || "").trim()
   if (!["approved", "rejected", "pending"].includes(status)) fail("状态不合法")
-  const table = type === "items" ? "items" : "looks"
+  const table = type === "items" ? "items" : type === "outfits" ? "outfits" : "looks"
   const { error } = await ctx.admin.from(table).update({ status }).eq("id", id)
   if (error) fail("更新失败：" + error.message)
   return { message: "状态已更新" }
@@ -506,6 +543,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (clean === "admin/overview") return adminOverview(ctx)
     if (clean === "admin/looks") return adminLooks(ctx, params)
     if (clean === "admin/items") return adminItems(ctx, params)
+    if (clean === "admin/outfits") return adminOutfits(ctx, params)
     if (seg[0] === "looks" && seg.length === 2) return lookDetail(ctx, seg[1])
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "comments") {
       const { data, error } = await ctx.admin.from("comments").select("*, u:users(username)").eq("look_id", seg[1]).eq("status", "approved").order("id", { ascending: false })
@@ -534,6 +572,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (clean === "me/profile") return setMyUsername(ctx, body)
     if (seg[0] === "looks" && seg.length === 2) return updateLook(ctx, seg[1], body)
     if (seg[0] === "items" && seg.length === 2) return updateItem(ctx, seg[1], body)
+    if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "resubmit") return resubmitOutfit(ctx, seg[1])
   }
 
   if (m === "PATCH") {
