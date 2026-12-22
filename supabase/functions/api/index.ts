@@ -278,12 +278,13 @@ async function createItem(ctx: Ctx, body: any = {}) {
     color_hex: hexColor(body.color_hex),
     color_name: String(body.color_name || "").trim().slice(0, 20),
     submitted_by: u,
-    status: "approved",
+    // 新提交的好物需管理员审核通过后才会出现在平价好物列表、才能被点赞
+    status: "pending",
   }
   if (!row.name || !row.category) fail("请填写名称与分类")
   const { data, error } = await ctx.admin.from("items").insert(row).select().single()
   if (error) fail("发布失败：" + error.message)
-  return { id: data.id, status: "approved", message: "发布成功" }
+  return { id: data.id, status: "pending", message: "好物已提交审核，通过后将出现在平价好物" }
 }
 
 async function updateItem(ctx: Ctx, id: any, body: any = {}) {
@@ -455,6 +456,13 @@ async function likeOutfit(ctx: Ctx, id: any) {
   return { message: "点赞成功" }
 }
 
+async function likeItem(ctx: Ctx, id: any) {
+  requireUser(ctx)
+  const { error } = await ctx.admin.rpc("like_item", { target_id: Number(id) })
+  if (error) fail("点赞失败：" + error.message)
+  return { message: "点赞成功" }
+}
+
 // ---------- 管理员 ----------
 async function adminOverview(ctx: Ctx) {
   requireAdmin(ctx)
@@ -566,6 +574,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "favorite") return toggleFavorite(ctx, seg[1])
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "comments") return addComment(ctx, seg[1], body)
     if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "like") return likeOutfit(ctx, seg[1])
+    if (seg[0] === "items" && seg.length === 3 && seg[2] === "like") return likeItem(ctx, seg[1])
   }
 
   if (m === "PUT") {

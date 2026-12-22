@@ -49,6 +49,7 @@ create table if not exists public.items (
   color_name text not null default '',
   submitted_by uuid references public.users(id) on delete set null,
   status text not null default 'approved',
+  likes integer not null default 0,
   created_at timestamptz not null default now()
 );
 
@@ -133,6 +134,15 @@ language plpgsql security definer
 as $$
 begin
   update public.outfits set likes = likes + 1 where id = target_id and is_public = 1 and status = 'approved';
+end;
+$$;
+
+-- 点赞好物（任何登录用户可给「已通过审核」的好物点赞；用函数绕过 RLS 限制"仅改 likes 列"）
+create or replace function public.like_item(target_id bigint) returns void
+language plpgsql security definer
+as $$
+begin
+  update public.items set likes = likes + 1 where id = target_id and status = 'approved';
 end;
 $$;
 
@@ -249,6 +259,7 @@ grant insert, update, delete on public.wardrobe_items to authenticated;
 grant update on public.users to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 grant execute on function public.like_outfit(bigint) to authenticated;
+grant execute on function public.like_item(bigint) to authenticated;
 grant execute on function public.fav_counts(bigint[]) to anon, authenticated;
 
 -- ---------- 5. 社区种子数据（首次为空时写入） ----------

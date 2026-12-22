@@ -49,6 +49,18 @@
             价格是参考区间，会因平台和活动浮动。底妆、口红每个人肤质不同，上妆效果存在差异，建议先试小样更稳。
           </p>
         </div>
+        <div class="card panel like-card">
+          <div v-if="item.status !== 'approved'" class="review-tip" :class="item.status === 'pending' ? 'review-pending' : 'review-rejected'">
+            <span class="review-ico">{{ item.status === 'pending' ? '⏳' : '🚫' }}</span>
+            <div class="review-text">
+              <strong>{{ item.status === 'pending' ? '审核中' : '未通过审核' }}</strong>
+              <small>需管理员审核通过后才能被点赞</small>
+            </div>
+          </div>
+          <button v-else class="btn btn-primary" style="width: 100%;" :disabled="liking" @click="toggleLike">
+            👍 {{ liked ? '已点赞' : '点赞' }}<span class="like-count"> · {{ item.likes || 0 }}</span>
+          </button>
+        </div>
         <div class="card panel">
           <RouterLink class="btn btn-ghost" style="width: 100%;" to="/items">← 返回平价好物</RouterLink>
         </div>
@@ -63,15 +75,20 @@
 
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import api from '../api'
 import WardrobeIcon from '../components/WardrobeIcon.vue'
+import { useUserStore } from '../stores/user'
 import { itemArt } from '../data/item-photos'
 import { showToast, errMessage } from '../utils'
 
 const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
 const item = ref(null)
 const loading = ref(true)
+const liked = ref(false)
+const liking = ref(false)
 
 const swatch = computed(() => item.value?.color_hex || '')
 const art = computed(() => itemArt(item.value || {}))
@@ -79,6 +96,25 @@ const art = computed(() => itemArt(item.value || {}))
 function priceDigits(min, max) {
   if (min === max) return String(min)
   return `${min}-${max}`
+}
+
+async function toggleLike() {
+  if (!userStore.isLogin) {
+    showToast('先登录才能点赞哦')
+    return router.push({ name: 'login', query: { redirect: route.fullPath } })
+  }
+  if (liking.value) return
+  liking.value = true
+  try {
+    await api.post(`/items/${route.params.id}/like`)
+    liked.value = true
+    item.value.likes = (item.value.likes || 0) + 1
+    showToast('点赞成功')
+  } catch (error) {
+    showToast(errMessage(error))
+  } finally {
+    setTimeout(() => { liking.value = false }, 800)
+  }
 }
 
 async function load() {
@@ -185,5 +221,37 @@ onMounted(load)
   font-feature-settings: 'lnum' 1, 'tnum' 1;
   letter-spacing: 0.01em;
   line-height: 1;
+}
+.like-card {
+  margin-top: 16px;
+  display: flex;
+}
+.like-card > * { flex: 1; }
+.like-count {
+  opacity: 0.85;
+  font-weight: 400;
+  margin-left: 2px;
+}
+.review-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.review-ico { font-size: 20px; line-height: 1; }
+.review-text { display: flex; flex-direction: column; gap: 2px; }
+.review-text strong { font-size: 14px; }
+.review-text small { opacity: 0.8; font-size: 12px; }
+.review-pending {
+  background: #fff6e6;
+  color: #9a6a12;
+  border: 1px solid #f2dca8;
+}
+.review-rejected {
+  background: #fdecec;
+  color: #b23b3b;
+  border: 1px solid #f2c3c3;
 }
 </style>
