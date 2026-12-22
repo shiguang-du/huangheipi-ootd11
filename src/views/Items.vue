@@ -117,7 +117,7 @@ function go(target) { page.value = target; load() }
 async function submitItem() {
   try {
     await api.post('/items', form)
-    showToast('发布成功！已经出现在好物清单里啦')
+    showToast('已提交审核，管理员通过后才会出现在好物清单')
     showForm.value = false
     Object.assign(form, { name: '', reason: '', avoid: '', color_name: '', color_hex: '#9c5646' })
     await load()

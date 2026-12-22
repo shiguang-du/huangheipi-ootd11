@@ -157,7 +157,7 @@ const lookForm = reactive({
   colors: '', outfit: '', makeup: '', lip: '', accessories: '', reason: '', avoid: ''
 })
 
-const statusText = (status) => ({ approved: '已发布', pending: '已发布', rejected: '已下架' }[status] || status)
+const statusText = (status) => ({ approved: '已发布', pending: '待审核', rejected: '已下架' }[status] || status)
 
 async function load() {
   try {
