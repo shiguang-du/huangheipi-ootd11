@@ -160,9 +160,9 @@ async function lookDetail(ctx: Ctx, id: any) {
   if (data.status !== "approved" && !isOwnerOrAdmin(ctx, data.author_id)) fail("方案不存在", 404)
   const fc = await favCounts(ctx, [Number(id)])
   const { data: comments, error: cErr } = await ctx.admin
-    .from("comments").select("*, u:users(username)").eq("look_id", id).eq("status", "approved").order("id", { ascending: false })
+    .from("comments").select("*, u:users(username, avatar, role)").eq("look_id", id).eq("status", "approved").order("id", { ascending: false })
   if (cErr) fail("加载留言失败：" + cErr.message)
-  const commentList = (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) }))
+  const commentList = (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", avatar: c.u?.avatar || "", role: c.u?.role || "", content: c.content, created_at: fmtDate(c.created_at) }))
   return { ...data, author_name: authorName(data), fav_count: fc[Number(id)] || 0, comments: commentList, created_at: fmtDate(data.created_at) }
 }
 
@@ -487,9 +487,9 @@ async function likeItem(ctx: Ctx, id: any) {
 // ---------- 自由搭配评论（无需审核，直接可见；管理员可另行删除） ----------
 async function outfitComments(ctx: Ctx, id: any) {
   const { data: comments, error } = await ctx.admin
-    .from("comments").select("*, u:users(username)").eq("outfit_id", id).eq("status", "approved").order("id", { ascending: false })
+    .from("comments").select("*, u:users(username, avatar, role)").eq("outfit_id", id).eq("status", "approved").order("id", { ascending: false })
   if (error) fail("加载评论失败：" + error.message)
-  return { list: (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
+  return { list: (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", avatar: c.u?.avatar || "", role: c.u?.role || "", content: c.content, created_at: fmtDate(c.created_at) })) }
 }
 
 async function addOutfitComment(ctx: Ctx, id: any, body: any = {}) {
@@ -627,9 +627,9 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (clean === "admin/outfits") return adminOutfits(ctx, params)
     if (seg[0] === "looks" && seg.length === 2) return lookDetail(ctx, seg[1])
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "comments") {
-      const { data, error } = await ctx.admin.from("comments").select("*, u:users(username)").eq("look_id", seg[1]).eq("status", "approved").order("id", { ascending: false })
+      const { data, error } = await ctx.admin.from("comments").select("*, u:users(username, avatar, role)").eq("look_id", seg[1]).eq("status", "approved").order("id", { ascending: false })
       if (error) fail("加载留言失败：" + error.message)
-      return { list: (data || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
+      return { list: (data || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", avatar: c.u?.avatar || "", role: c.u?.role || "", content: c.content, created_at: fmtDate(c.created_at) })) }
     }
     if (seg[0] === "items" && seg.length === 2) return itemDetail(ctx, seg[1])
     if (seg[0] === "outfits" && seg.length === 2) {

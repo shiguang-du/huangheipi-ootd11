@@ -63,11 +63,17 @@
 
         <div class="card panel">
           <h2>同学留言</h2>
-          <div v-if="look.comments?.length">
-            <div v-for="comment in look.comments" :key="comment.id" class="comment">
-              <strong>@{{ comment.username }}</strong><small>{{ comment.created_at }}</small>
-              <button v-if="canDeleteComment(comment)" class="btn btn-ghost btn-sm" style="float: right; padding: 0 10px; line-height: 22px; font-size: 12px; color: var(--red); border: 1px solid var(--line-strong); border-radius: 999px;" @click="deleteComment(comment)">删除</button>
-              <p>{{ comment.content }}</p>
+          <div v-if="look.comments?.length" class="comment-list">
+            <div v-for="comment in look.comments" :key="comment.id" class="comment-row">
+              <Avatar :user="{ username: comment.username, avatar: comment.avatar, role: comment.role }" :size="32" />
+              <div class="comment-main">
+                <div class="comment-meta">
+                  <strong>{{ comment.username }}</strong>
+                  <small>{{ comment.created_at }}</small>
+                  <button v-if="canDeleteComment(comment)" class="comment-del" type="button" @click="deleteComment(comment)">删除</button>
+                </div>
+                <p>{{ comment.content }}</p>
+              </div>
             </div>
           </div>
           <p v-else class="empty" style="padding: 18px;">还没有留言，来说第一句～</p>
@@ -88,6 +94,7 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '../api'
 import { useUserStore } from '../stores/user'
+import Avatar from '../components/Avatar.vue'
 import { showToast, errMessage } from '../utils'
 
 const route = useRoute()
@@ -196,4 +203,15 @@ onMounted(load)
 .review-hint.pending strong { color: #8a5a00; }
 .review-hint.rejected { background: #fdecec; border: 1px solid #f3b0ad; }
 .review-hint.rejected strong { color: #b3261e; }
+/* 头像+昵称式评论列表 */
+.comment-list { display: flex; flex-direction: column; gap: 12px; }
+.comment-row { display: flex; align-items: flex-start; gap: 9px; padding-bottom: 12px; border-bottom: 1px dashed var(--line); }
+.comment-row:last-child { border-bottom: none; padding-bottom: 0; }
+.comment-main { flex: 1; min-width: 0; }
+.comment-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.comment-meta strong { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+.comment-meta small { font-size: 11px; color: var(--muted); margin-left: 0; }
+.comment-del { margin-left: auto; background: none; border: 1px solid var(--line-strong); color: var(--red); font-size: 11px; padding: 1px 8px; border-radius: 999px; cursor: pointer; }
+.comment-del:hover { background: #fde7e5; }
+.comment-main p { margin: 3px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink); }
 </style>
