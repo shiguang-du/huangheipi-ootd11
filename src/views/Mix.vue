@@ -117,53 +117,55 @@
 
     <div v-if="feedLoading" class="loading">加载中…</div>
     <div v-else-if="feed.length" class="feed-grid">
-      <div v-for="outfit in feed" :key="outfit.id" class="card panel feed-card">
-        <div style="display: flex; justify-content: space-between; gap: 8px; align-items: flex-start;">
-          <div>
-            <h3 style="margin: 0 0 4px;">{{ outfit.title }}</h3>
+      <article v-for="outfit in feed" :key="outfit.id" class="post-card">
+        <!-- 帖子头：作者头像 + 昵称 + 时间，右侧整套预算 -->
+        <header class="post-head">
+          <Avatar :user="{ username: outfit.author_name, avatar: outfit.author_avatar, role: outfit.author_role }" :size="38" />
+          <div class="post-author">
+            <strong>{{ outfit.author_name }}</strong>
+            <small>{{ outfit.created_at }}</small>
+          </div>
+          <span class="post-price">¥{{ outfitTotal(outfit) }}</span>
+        </header>
+
+        <!-- 搭配主体 -->
+        <div class="post-main">
+          <div class="post-title-row">
+            <h3 class="post-title">{{ outfit.title }}</h3>
             <span class="chip accent">{{ outfit.scene }}</span>
             <span class="chip">{{ outfit.season }}</span>
           </div>
-          <span class="price">¥{{ outfitTotal(outfit) }}</span>
-        </div>
-
-        <div class="feed-icons">
-          <template v-for="k in kinds" :key="k.key">
-            <WardrobeIcon
-              v-if="outfit[k.field]"
-              :art="outfit[k.artField]"
-              :color="outfit[k.colorField]"
-              :size="46"
-              :label="outfit[k.nameField]"
-              :image-id="outfit[k.field]"
-            />
-          </template>
-        </div>
-
-        <p v-if="outfit.note" class="feed-note">{{ outfit.note }}</p>
-        <div v-if="feedTab === 'mine'" class="feed-status">
-          <span class="chip" :class="statusChipClass(outfit.status)">{{ statusChipText(outfit.status) }}</span>
-          <span v-if="outfit.status === 'rejected'" class="feed-status-tip">未通过审核，仅自己可见</span>
-          <span v-else-if="outfit.status === 'pending'" class="feed-status-tip">管理员审核中，暂未公开</span>
-        </div>
-        <div class="card-foot">
-          <span>@{{ outfit.author_name }} · 赞 {{ outfit.likes }}</span>
-          <span>{{ outfit.created_at }}</span>
-        </div>
-        <div class="form-actions" style="margin-top: 10px;">
-          <button class="btn btn-ghost btn-sm" @click="applyOutfit(outfit)">套用这套</button>
-          <button v-if="userStore.isLogin" class="btn btn-ghost btn-sm" @click="likeOutfit(outfit.id)">点赞</button>
-          <button v-if="feedTab === 'mine' && outfit.status !== 'approved'" class="btn btn-ghost btn-sm" @click="resubmitOutfit(outfit.id)">重新提交</button>
-          <button v-if="feedTab === 'mine'" class="btn btn-danger btn-sm" @click="removeOutfit(outfit.id)">删除</button>
-        </div>
-
-        <!-- 自由搭配评论区：小红书 / 抖音式常驻展示，头像+昵称+内容+时间，免审核直接可见 -->
-        <div class="comments">
-          <div class="comments-head">
-            <span class="comments-title">评论</span>
-            <span v-if="commentsMap[outfit.id]?.length" class="comments-count">{{ commentsMap[outfit.id].length }}</span>
+          <div class="feed-icons">
+            <template v-for="k in kinds" :key="k.key">
+              <WardrobeIcon
+                v-if="outfit[k.field]"
+                :art="outfit[k.artField]"
+                :color="outfit[k.colorField]"
+                :size="50"
+                :label="outfit[k.nameField]"
+                :image-id="outfit[k.field]"
+              />
+            </template>
           </div>
+          <p v-if="outfit.note" class="feed-note">{{ outfit.note }}</p>
+          <div v-if="feedTab === 'mine'" class="feed-status">
+            <span class="chip" :class="statusChipClass(outfit.status)">{{ statusChipText(outfit.status) }}</span>
+            <span v-if="outfit.status === 'rejected'" class="feed-status-tip">未通过审核，仅自己可见</span>
+            <span v-else-if="outfit.status === 'pending'" class="feed-status-tip">管理员审核中，暂未公开</span>
+          </div>
+        </div>
 
+        <!-- 互动栏 -->
+        <div class="post-bar">
+          <button class="post-bar-btn" @click="likeOutfit(outfit.id)">♥ 点赞 {{ outfit.likes }}</button>
+          <button class="post-bar-btn" @click="applyOutfit(outfit)">套用这套</button>
+          <button v-if="feedTab === 'mine' && outfit.status !== 'approved'" class="post-bar-btn" @click="resubmitOutfit(outfit.id)">重新提交</button>
+          <button v-if="feedTab === 'mine'" class="post-bar-btn danger" @click="removeOutfit(outfit.id)">删除</button>
+          <span class="post-bar-count">💬 {{ commentsMap[outfit.id]?.length || 0 }}</span>
+        </div>
+
+        <!-- 评论区：浅底独立区块，头像 + 昵称 + 内容 + 时间，免审核直接可见 -->
+        <div class="comments">
           <div v-if="commentLoading[outfit.id]" class="comments-loading">加载中…</div>
           <template v-else>
             <div v-if="commentsMap[outfit.id]?.length" class="comments-list">
@@ -183,7 +185,7 @@
             <p v-else class="comments-empty">还没有评论，来说第一句～</p>
           </template>
 
-          <!-- 小红书 / 抖音式底部评论输入条：当前用户头像 + 输入框 + 发送 -->
+          <!-- 底部评论输入条：当前用户头像 + 输入框 + 发送 -->
           <div v-if="userStore.isLogin" class="comment-compose">
             <Avatar :user="userStore.user" :size="28" />
             <input
@@ -197,7 +199,7 @@
           </div>
           <RouterLink v-else class="comment-login" to="/login">登录后发表评论</RouterLink>
         </div>
-      </div>
+      </article>
     </div>
     <div v-else class="card empty">还没有搭配，来当第一个吧。</div>
   </div>
@@ -486,20 +488,34 @@ onMounted(async () => {
 .friendly-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--sage)); border-radius: 999px; transition: width 0.3s; }
 .reason-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
 .checkline { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 12px; }
-.feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.feed-icons { display: flex; flex-wrap: wrap; gap: 2px; margin: 12px 0; padding: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 70px; align-items: center; }
-.feed-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-.feed-status { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; flex-wrap: wrap; }
+/* 搭配广场：两列社交帖子卡片（小红书 / 抖音式） */
+.feed-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.post-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+/* 帖子头 */
+.post-head { display: flex; align-items: center; gap: 10px; padding: 15px 18px; border-bottom: 1px solid var(--line); }
+.post-author { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.post-author strong { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.post-author small { font-size: 11px; color: var(--muted); }
+.post-price { font-size: 18px; font-weight: 800; color: var(--accent-dark); white-space: nowrap; }
+/* 主体 */
+.post-main { padding: 16px 18px 6px; }
+.post-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.post-title { margin: 0 6px 0 0; font-size: 16px; font-weight: 700; }
+.feed-icons { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; min-height: 76px; align-items: center; justify-content: center; }
+.feed-note { font-size: 13px; color: var(--ink-soft); margin: 12px 0 4px; line-height: 1.55; }
+.feed-status { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; flex-wrap: wrap; }
 .feed-status-tip { font-size: 12px; color: var(--muted); }
 .chip.warn { background: #fff3d6; color: #8a5a00; }
 .chip.danger { background: #fde7e5; color: #b3261e; }
-.price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
-/* 小红书 / 抖音式常驻评论区 */
-.comments { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
-.comments-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
-.comments-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
-.comments-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-dark); font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
-.comments-loading, .comments-empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
+/* 互动栏 */
+.post-bar { display: flex; align-items: center; gap: 8px; padding: 10px 18px; flex-wrap: wrap; }
+.post-bar-btn { background: none; border: none; padding: 4px 2px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; cursor: pointer; }
+.post-bar-btn:hover { color: var(--accent-dark); }
+.post-bar-btn.danger { color: var(--red); }
+.post-bar-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+/* 评论区：浅底独立区块 */
+.comments { padding: 13px 18px 16px; background: var(--paper); border-top: 1px solid var(--line); }
+.comments-loading, .comments-empty { font-size: 12.5px; color: var(--muted); padding: 4px 0; }
 .comments-list { display: flex; flex-direction: column; gap: 12px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
 .comment-row { display: flex; align-items: flex-start; gap: 9px; }
 .comment-main { flex: 1; min-width: 0; }
@@ -511,10 +527,10 @@ onMounted(async () => {
 .comment-act:hover { color: var(--red); }
 .comment-act.ban { margin-left: 0; }
 .comment-act.ban:hover { color: #464d61; }
-.comment-compose { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
+.comment-compose { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 5px 6px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--card); }
 .comment-input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 12.5px; color: var(--ink); padding: 2px 4px; }
 .comment-input::placeholder { color: var(--muted); }
-.comment-send { border: none; border-radius: 999px; padding: 5px 13px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; flex: none; }
+.comment-send { border: none; border-radius: 999px; padding: 6px 15px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; flex: none; }
 .comment-send:hover:not(:disabled) { background: var(--accent-dark); }
 .comment-send:disabled { opacity: 0.45; cursor: not-allowed; }
 .comment-login { display: inline-block; margin-top: 10px; font-size: 12px; color: var(--accent-dark); font-weight: 600; }

@@ -406,20 +406,20 @@ async function wardrobe(ctx: Ctx, params: any = {}) {
 async function outfitsList(ctx: Ctx, params: any = {}) {
   const page = Math.max(1, Number(params.page) || 1)
   const pageSize = Math.min(50, Math.max(1, Number(params.pageSize) || 12))
-  let q = ctx.admin.from("outfits").select("*, author:users(username)", { count: "exact" }).eq("is_public", 1).eq("status", "approved")
+  let q = ctx.admin.from("outfits").select("*, author:users(username, avatar, role)", { count: "exact" }).eq("is_public", 1).eq("status", "approved")
   if (params.scene) q = q.eq("scene", params.scene)
   q = q.order("id", { ascending: false }).range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1)
   const { data, count, error } = await q
   if (error) fail("加载搭配失败：" + error.message)
-  const list = (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", created_at: fmtDate(r.created_at) }))
+  const list = (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", created_at: fmtDate(r.created_at) }))
   return { list, total: count || 0, page, pageSize }
 }
 
 async function myOutfits(ctx: Ctx) {
   const u = requireUser(ctx)
-  const { data, error } = await ctx.admin.from("outfits").select("*, author:users(username)").eq("user_id", u).order("id", { ascending: false })
+  const { data, error } = await ctx.admin.from("outfits").select("*, author:users(username, avatar, role)").eq("user_id", u).order("id", { ascending: false })
   if (error) fail("加载搭配失败：" + error.message)
-  return { list: (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", created_at: fmtDate(r.created_at) })) }
+  return { list: (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", created_at: fmtDate(r.created_at) })) }
 }
 
 async function createOutfit(ctx: Ctx, body: any = {}) {
