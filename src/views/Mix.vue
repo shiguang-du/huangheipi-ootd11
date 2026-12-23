@@ -172,10 +172,8 @@
                   <div class="comment-item-head">
                     <strong>@{{ c.username }}</strong>
                     <small>{{ c.created_at }}</small>
-                    <template v-if="userStore.isAdmin">
-                      <button class="comment-del" type="button" @click="deleteComment(outfit, c)">删除</button>
-                      <button v-if="c.user_id" class="comment-ban" type="button" @click="banCommenter(c)">封禁TA</button>
-                    </template>
+                    <button v-if="canDeleteComment(c)" class="comment-del" type="button" @click="deleteComment(outfit, c)">删除</button>
+                    <button v-if="userStore.isAdmin && c.user_id" class="comment-ban" type="button" @click="banCommenter(c)">封禁TA</button>
                   </div>
                   <p class="comment-text">{{ c.content }}</p>
                 </div>
@@ -409,11 +407,14 @@ async function postOutfitComment(outfit) {
   }
 }
 
+// 本人可删自己的评论，管理员可删任意评论
+const canDeleteComment = (c) => userStore.isAdmin || (!!c.user_id && c.user_id === userStore.user?.id)
+
 async function deleteComment(outfit, comment) {
-  if (!userStore.isAdmin) return
+  if (!canDeleteComment(comment)) return
   if (!window.confirm('确定删除这条评论吗？删除后不能恢复。')) return
   try {
-    await api.delete(`/admin/comments/${comment.id}`)
+    await api.delete(`/comments/${comment.id}`)
     showToast('已删除')
     await fetchOutfitComments(outfit)
   } catch (error) {

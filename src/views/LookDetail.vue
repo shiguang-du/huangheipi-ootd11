@@ -56,6 +56,7 @@
           <div v-if="look.comments?.length">
             <div v-for="comment in look.comments" :key="comment.id" class="comment">
               <strong>@{{ comment.username }}</strong><small>{{ comment.created_at }}</small>
+              <button v-if="canDeleteComment(comment)" class="btn btn-ghost btn-sm" style="float: right; padding: 0 10px; line-height: 22px; font-size: 12px; color: var(--red); border: 1px solid var(--line-strong); border-radius: 999px;" @click="deleteComment(comment)">删除</button>
               <p>{{ comment.content }}</p>
             </div>
           </div>
@@ -132,6 +133,21 @@ async function postComment() {
     await api.post(`/looks/${look.value.id}/comments`, { content: commentText.value })
     commentText.value = ''
     showToast('留言成功')
+    await load()
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
+// 本人可删自己的留言，管理员可删任意留言
+const canDeleteComment = (c) => userStore.isAdmin || (!!c.user_id && c.user_id === userStore.user?.id)
+
+async function deleteComment(comment) {
+  if (!canDeleteComment(comment)) return
+  if (!window.confirm('确定删除这条留言吗？删除后不能恢复。')) return
+  try {
+    await api.delete(`/comments/${comment.id}`)
+    showToast('已删除')
     await load()
   } catch (error) {
     showToast(errMessage(error))

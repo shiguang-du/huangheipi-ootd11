@@ -160,7 +160,7 @@ async function lookDetail(ctx: Ctx, id: any) {
   const { data: comments, error: cErr } = await ctx.admin
     .from("comments").select("*, u:users(username)").eq("look_id", id).eq("status", "approved").order("id", { ascending: false })
   if (cErr) fail("加载留言失败：" + cErr.message)
-  const commentList = (comments || []).map((c: any) => ({ id: c.id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) }))
+  const commentList = (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) }))
   return { ...data, author_name: authorName(data), fav_count: fc[Number(id)] || 0, comments: commentList, created_at: fmtDate(data.created_at) }
 }
 
@@ -500,6 +500,17 @@ async function addOutfitComment(ctx: Ctx, id: any, body: any = {}) {
   return { message: "评论成功" }
 }
 
+// 删评论：本人可删自己的，管理员可删任意（第三方 403）。搭配方案与自由搭配通用。
+async function deleteCommentAny(ctx: Ctx, id: any) {
+  requireUser(ctx)
+  const { data: cur } = await ctx.admin.from("comments").select("user_id").eq("id", id).maybeSingle()
+  if (!cur) fail("评论不存在", 404)
+  if (!isOwnerOrAdmin(ctx, cur.user_id)) fail("只能删除自己的评论", 403)
+  const { error } = await ctx.admin.from("comments").delete().eq("id", id)
+  if (error) fail("删除失败：" + error.message)
+  return { message: "已删除" }
+}
+
 // ---------- 管理员 ----------
 async function adminOverview(ctx: Ctx) {
   requireAdmin(ctx)
@@ -616,7 +627,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "comments") {
       const { data, error } = await ctx.admin.from("comments").select("*, u:users(username)").eq("look_id", seg[1]).eq("status", "approved").order("id", { ascending: false })
       if (error) fail("加载留言失败：" + error.message)
-      return { list: (data || []).map((c: any) => ({ id: c.id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
+      return { list: (data || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
     }
     if (seg[0] === "items" && seg.length === 2) return itemDetail(ctx, seg[1])
     if (seg[0] === "outfits" && seg.length === 2) {
@@ -652,6 +663,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
   }
 
   if (m === "DELETE") {
+    if (seg[0] === "comments" && seg.length === 2) return deleteCommentAny(ctx, seg[1])
     if (seg[0] === "looks" && seg.length === 2) return deleteLook(ctx, seg[1])
     if (seg[0] === "items" && seg.length === 2) return deleteItem(ctx, seg[1])
     if (seg[0] === "outfits" && seg.length === 2) return deleteOutfit(ctx, seg[1])
