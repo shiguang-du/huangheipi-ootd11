@@ -156,6 +156,36 @@
           <button v-if="feedTab === 'mine' && outfit.status !== 'approved'" class="btn btn-ghost btn-sm" @click="resubmitOutfit(outfit.id)">重新提交</button>
           <button v-if="feedTab === 'mine'" class="btn btn-danger btn-sm" @click="removeOutfit(outfit.id)">删除</button>
         </div>
+
+        <!-- 自由搭配评论：无需审核直接可见；管理员可直接删除不良评论 -->
+        <div class="outfit-comments">
+          <button class="comment-toggle" type="button" @click="toggleComments(outfit)">
+            <span>💬 评论</span>
+            <span v-if="commentsMap[outfit.id]?.length" class="comment-count">{{ commentsMap[outfit.id].length }}</span>
+            <span class="comment-toggle-ico">{{ openComments[outfit.id] ? '收起' : '展开' }}</span>
+          </button>
+          <div v-if="openComments[outfit.id]" class="comment-body">
+            <div v-if="commentLoading[outfit.id]" class="comment-loading">加载中…</div>
+            <template v-else>
+              <div v-if="commentsMap[outfit.id]?.length" class="comment-list">
+                <div v-for="c in commentsMap[outfit.id]" :key="c.id" class="comment-item">
+                  <div class="comment-item-head">
+                    <strong>@{{ c.username }}</strong>
+                    <small>{{ c.created_at }}</small>
+                    <button v-if="userStore.isAdmin" class="comment-del" type="button" @click="deleteComment(outfit, c)">删除</button>
+                  </div>
+                  <p class="comment-text">{{ c.content }}</p>
+                </div>
+              </div>
+              <p v-else class="comment-empty">还没有评论，来说第一句～</p>
+            </template>
+            <div v-if="userStore.isLogin" class="comment-form">
+              <textarea v-model="drafts[outfit.id]" class="textarea" rows="2" placeholder="友好交流你的看法～"></textarea>
+              <button class="btn btn-primary btn-sm" type="button" @click="postOutfitComment(outfit)">发表评论</button>
+            </div>
+            <RouterLink v-else class="btn btn-ghost btn-sm" to="/login">登录后评论</RouterLink>
+          </div>
+        </div>
       </div>
     </div>
     <div v-else class="card empty">还没有搭配，来当第一个吧。</div>
@@ -336,6 +366,58 @@ async function removeOutfit(id) {
   }
 }
 
+// ---------- 自由搭配评论（无需审核；管理员可删除不良评论） ----------
+const openComments = ref({})      // outfitId -> 是否展开
+const commentsMap = ref({})       // outfitId -> 评论数组
+const commentLoading = ref({})    // outfitId -> 是否加载中
+const drafts = ref({})            // outfitId -> 评论草稿
+
+async function fetchOutfitComments(outfit) {
+  const id = outfit.id
+  commentLoading.value[id] = true
+  try {
+    const data = await api.get(`/outfits/${id}/comments`)
+    commentsMap.value[id] = data.list || []
+  } catch (error) {
+    showToast(errMessage(error))
+  } finally {
+    commentLoading.value[id] = false
+  }
+}
+
+async function toggleComments(outfit) {
+  const id = outfit.id
+  if (openComments.value[id]) { openComments.value[id] = false; return }
+  openComments.value[id] = true
+  if (!commentsMap.value[id]) await fetchOutfitComments(outfit)
+}
+
+async function postOutfitComment(outfit) {
+  const id = outfit.id
+  const text = (drafts.value[id] || '').trim()
+  if (text.length < 2) return showToast('至少写 2 个字再发送')
+  try {
+    await api.post(`/outfits/${id}/comments`, { content: text })
+    drafts.value[id] = ''
+    showToast('评论成功')
+    await fetchOutfitComments(outfit)
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
+async function deleteComment(outfit, comment) {
+  if (!userStore.isAdmin) return
+  if (!window.confirm('确定删除这条评论吗？删除后不能恢复。')) return
+  try {
+    await api.delete(`/admin/comments/${comment.id}`)
+    showToast('已删除')
+    await fetchOutfitComments(outfit)
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
 onMounted(async () => {
   await loadWardrobe()
   await loadFeed()
@@ -391,6 +473,22 @@ onMounted(async () => {
 .chip.warn { background: #fff3d6; color: #8a5a00; }
 .chip.danger { background: #fde7e5; color: #b3261e; }
 .price { color: var(--accent-dark); font-weight: 800; white-space: nowrap; }
+.outfit-comments { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+.comment-toggle { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; font-size: 13px; color: var(--ink-soft); font-weight: 600; padding: 0; }
+.comment-toggle:hover { color: var(--accent-dark); }
+.comment-count { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; display: inline-grid; place-items: center; }
+.comment-toggle-ico { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 400; }
+.comment-body { margin-top: 10px; }
+.comment-loading, .comment-empty { font-size: 12px; color: var(--muted); padding: 6px 0; }
+.comment-list { display: flex; flex-direction: column; gap: 10px; max-height: 240px; overflow-y: auto; }
+.comment-item { padding: 8px 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; }
+.comment-item-head { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.comment-item-head small { color: var(--muted); }
+.comment-item-head .comment-del { margin-left: auto; background: none; border: 1px solid var(--line-strong); color: var(--red); font-size: 11px; padding: 1px 8px; border-radius: 999px; cursor: pointer; }
+.comment-item-head .comment-del:hover { background: #fde7e5; }
+.comment-text { margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
+.comment-form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.comment-form .textarea { min-height: 52px; font-size: 13px; }
 @media (max-width: 1000px) { .mix-layout { grid-template-columns: 1fr; } .mix-bottom { grid-template-columns: 1fr; } .feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tryon-row { grid-template-columns: 200px 1fr; } }
 @media (max-width: 640px) { .wardrobe-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .feed-grid { grid-template-columns: 1fr; } .tryon-row { grid-template-columns: 1fr; } }
 </style>

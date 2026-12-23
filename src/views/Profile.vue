@@ -13,7 +13,15 @@
 
     <div class="profile-card card panel">
       <div class="profile-head">
-        <div class="profile-avatar">{{ (userStore.user?.username || '我').slice(0, 1).toUpperCase() }}</div>
+        <div class="profile-avatar" :class="{ 'avatar-admin': userStore.isAdmin }" :title="userStore.isAdmin ? '管理员' : ''">
+          <!-- 管理员：只显示管理员 logo 图标（盾徽），不显示用户名首字母 -->
+          <svg v-if="userStore.isAdmin" class="admin-logo" viewBox="0 0 24 24" fill="none" role="img" aria-label="管理员">
+            <path d="M12 2 4 5v6c0 5 3.4 8.6 8 11 4.6-2.4 8-6 8-11V5l-8-3Z" fill="currentColor" opacity="0.18"/>
+            <path d="M12 2 4 5v6c0 5 3.4 8.6 8 11 4.6-2.4 8-6 8-11V5l-8-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="m8.6 12 2.3 2.3 4.5-4.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <template v-else>{{ (userStore.user?.username || '我').slice(0, 1).toUpperCase() }}</template>
+        </div>
         <div class="profile-id">
           <h2>{{ userStore.user?.username }}</h2>
           <span>{{ userStore.isAdmin ? '管理员' : '穿搭爱好者' }} · 记录我的平价穿搭灵感</span>
@@ -242,6 +250,8 @@ onMounted(load)
 .profile-card { margin-bottom: 4px; }
 .profile-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
 .profile-avatar { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(145deg, #e8c491, #b3774b); color: #fffaf2; font-family: var(--serif); font-size: 26px; box-shadow: 0 6px 16px -8px rgba(122, 70, 44, 0.6); }
+.profile-avatar.avatar-admin { background: linear-gradient(145deg, #464d61, #22262f); color: #ffd479; }
+.profile-avatar .admin-logo { width: 30px; height: 30px; }
 .profile-id h2 { margin: 0 0 3px; font-size: 19px; font-weight: 700; }
 .profile-id span { font-size: 12.5px; color: var(--muted); }
 .profile-bio { margin-bottom: 18px; }

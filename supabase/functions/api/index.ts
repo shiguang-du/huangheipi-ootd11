@@ -463,6 +463,24 @@ async function likeItem(ctx: Ctx, id: any) {
   return { message: "点赞成功" }
 }
 
+// ---------- 自由搭配评论（无需审核，直接可见；管理员可另行删除） ----------
+async function outfitComments(ctx: Ctx, id: any) {
+  const { data: comments, error } = await ctx.admin
+    .from("comments").select("*, u:users(username)").eq("outfit_id", id).eq("status", "approved").order("id", { ascending: false })
+  if (error) fail("加载评论失败：" + error.message)
+  return { list: (comments || []).map((c: any) => ({ id: c.id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
+}
+
+async function addOutfitComment(ctx: Ctx, id: any, body: any = {}) {
+  const u = requireUser(ctx)
+  const content = String(body.content || "").trim()
+  if (content.length < 2) fail("评论至少写 2 个字")
+  const { error } = await ctx.admin
+    .from("comments").insert({ outfit_id: Number(id), user_id: u, content: content.slice(0, 200), status: "approved" })
+  if (error) fail("评论失败：" + error.message)
+  return { message: "评论成功" }
+}
+
 // ---------- 管理员 ----------
 async function adminOverview(ctx: Ctx) {
   requireAdmin(ctx)
@@ -565,6 +583,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
       if (!data) fail("搭配不存在", 404)
       return { ...data, author_name: data.author?.username || "社区精选", created_at: fmtDate(data.created_at) }
     }
+    if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "comments") return outfitComments(ctx, seg[1])
   }
 
   if (m === "POST") {
@@ -574,6 +593,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "favorite") return toggleFavorite(ctx, seg[1])
     if (seg[0] === "looks" && seg.length === 3 && seg[2] === "comments") return addComment(ctx, seg[1], body)
     if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "like") return likeOutfit(ctx, seg[1])
+    if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "comments") return addOutfitComment(ctx, seg[1], body)
     if (seg[0] === "items" && seg.length === 3 && seg[2] === "like") return likeItem(ctx, seg[1])
   }
 

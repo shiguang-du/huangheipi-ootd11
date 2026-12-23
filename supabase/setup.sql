@@ -63,7 +63,8 @@ create table if not exists public.favorites (
 
 create table if not exists public.comments (
   id bigint generated always as identity primary key,
-  look_id bigint not null references public.looks(id) on delete cascade,
+  -- look_id / outfit_id 二选一：评论既可用于搭配方案，也可用于自由搭配（详见下方 outfits 建表后的补充）
+  look_id bigint references public.looks(id) on delete cascade,
   user_id uuid not null references public.users(id) on delete cascade,
   content text not null,
   status text not null default 'approved',
@@ -109,6 +110,11 @@ create table if not exists public.outfits (
 -- 兼容升级：已存在的 outfits 表补上审核状态列（全新安装时上面建表已含该列，此处跳过）
 alter table public.outfits add column if not exists status text not null default 'approved' check (status in ('pending','approved','rejected'));
 
+-- 自由搭配评论：outfits 建表后，给 comments 补 outfit_id 外键与目标约束（避免前向引用）
+alter table public.comments add column if not exists outfit_id bigint references public.outfits(id) on delete cascade;
+alter table public.comments drop constraint if exists comments_target_check;
+alter table public.comments add constraint comments_target_check check (look_id is not null or outfit_id is not null);
+
 create index if not exists idx_looks_status_scene on public.looks(status, scene);
 create index if not exists idx_looks_budget on public.looks(budget);
 create index if not exists idx_items_category on public.items(category);
@@ -116,6 +122,7 @@ create index if not exists idx_items_status on public.items(status);
 create index if not exists idx_favorites_user on public.favorites(user_id);
 create index if not exists idx_favorites_look on public.favorites(look_id);
 create index if not exists idx_comments_look on public.comments(look_id);
+create index if not exists idx_comments_outfit on public.comments(outfit_id);
 create index if not exists idx_wardrobe_kind on public.wardrobe_items(kind);
 create index if not exists idx_outfits_public on public.outfits(is_public, status, id);
 create index if not exists idx_outfits_status on public.outfits(status);

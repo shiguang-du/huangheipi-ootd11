@@ -28,14 +28,16 @@
             <strong>{{ titleOf(row) }}</strong>
             <p class="meta">@{{ row.author_name }} · {{ row.created_at }} · {{ subtitleOf(row) }}</p>
 
-            <!-- 自由搭配：展示用到的单品，便于审核判断 -->
+            <!-- 自由搭配：展示用到的单品（与用户侧一致的带图片界面），便于审核判断 -->
             <div v-if="tab === 'outfits'" class="outfit-pieces">
-              <span
+              <div
                 v-for="(piece, i) in piecesOf(row)"
                 :key="i"
-                class="piece-chip"
-                :style="{ borderLeftColor: piece.color || '#ccc' }"
-              >{{ piece.name }}</span>
+                class="piece-tile"
+              >
+                <WardrobeIcon :art="piece.art" :color="piece.color_hex" :size="40" :label="piece.name" :image-id="piece.id" />
+                <span class="piece-name">{{ piece.name }}</span>
+              </div>
               <span v-if="!piecesOf(row).length" class="muted">未选择单品</span>
             </div>
 
@@ -65,6 +67,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import api from '../api'
+import WardrobeIcon from '../components/WardrobeIcon.vue'
 import { showToast, errMessage } from '../utils'
 
 const overview = ref({})
@@ -94,10 +97,10 @@ async function loadWardrobe() {
 
 function piecesOf(row) {
   if (tab.value !== 'outfits') return []
+  // 返回完整的衣橱单品对象（含 art/color_hex/id/name），审核时与用户侧一致地展示图片
   return outfitFields
     .map((k) => wardrobe.value.find((w) => w.id === row[k.field]))
     .filter(Boolean)
-    .map((item) => ({ name: item.name, color: item.color_hex }))
 }
 
 function titleOf(row) {
@@ -159,8 +162,10 @@ onMounted(async () => {
 .meta { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
 .review-note { margin: 6px 0 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 .muted { color: var(--muted); font-size: 12px; }
-.outfit-pieces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.outfit-pieces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .piece-chip { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-left: 4px solid var(--line-strong); border-radius: 6px; background: var(--paper); }
+.piece-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.piece-name { font-size: 11px; color: var(--muted); text-align: center; max-width: 76px; line-height: 1.25; }
 .badge { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .chip.warn { background: #fff3d6; color: #8a5a00; }
 .chip.danger { background: #fde7e5; color: #b3261e; }
