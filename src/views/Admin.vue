@@ -18,10 +18,40 @@
       </button>
       <button class="tab" :class="{ active: tab === 'looks' }" @click="tab = 'looks'; load()">搭配方案</button>
       <button class="tab" :class="{ active: tab === 'items' }" @click="tab = 'items'; load()">平价好物</button>
+      <button class="tab" :class="{ active: tab === 'users' }" @click="tab = 'users'; load()">用户管理</button>
     </div>
 
     <div class="card panel">
       <div v-if="loading" class="loading">加载中…</div>
+
+      <!-- 用户管理：管理员手动封禁/解封（非系统自动评判） -->
+      <div v-else-if="tab === 'users'">
+        <div v-if="userList.length">
+          <div v-for="u in userList" :key="u.id" class="admin-row">
+            <div style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;">
+              <Avatar :user="{ username: u.username, role: u.role, avatar: u.avatar }" :size="44" />
+              <div>
+                <strong>{{ u.username }}</strong>
+                <p class="meta" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  <span class="chip" :class="u.role === 'admin' ? 'accent' : ''">{{ u.role === 'admin' ? '管理员' : '普通用户' }}</span>
+                  <span v-if="u.banned" class="chip danger">已封禁</span>
+                  <span>注册于 {{ u.created_at }}</span>
+                </p>
+              </div>
+            </div>
+            <div class="actions">
+              <template v-if="u.role !== 'admin' && u.id !== userStore.user?.id">
+                <button v-if="!u.banned" class="btn btn-danger btn-sm" @click="banUser(u, true)">封禁</button>
+                <button v-else class="btn btn-primary btn-sm" @click="banUser(u, false)">解封</button>
+              </template>
+              <span v-else class="muted">—</span>
+            </div>
+          </div>
+        </div>
+        <div v-else class="empty">暂无用户</div>
+      </div>
+
+      <!-- 内容审核（outfits / looks / items） -->
       <div v-else-if="list.length">
         <div v-for="row in list" :key="row.id" class="admin-row">
           <div style="flex: 1; min-width: 0;">
@@ -68,10 +98,14 @@
 import { ref, computed, onMounted } from 'vue'
 import api from '../api'
 import WardrobeIcon from '../components/WardrobeIcon.vue'
+import Avatar from '../components/Avatar.vue'
+import { useUserStore } from '../stores/user'
 import { showToast, errMessage } from '../utils'
 
+const userStore = useUserStore()
 const overview = ref({})
 const list = ref([])
+const userList = ref([])
 const tab = ref('outfits')          // 默认进入自由搭配审核
 const loading = ref(true)
 const wardrobe = ref([])
@@ -123,6 +157,11 @@ function statusClass(status) {
 async function load() {
   loading.value = true
   try {
+    if (tab.value === 'users') {
+      const data = await api.get('/admin/users')
+      userList.value = data.list || []
+      return
+    }
     const [overviewData, listData] = await Promise.all([
       api.get('/admin/overview'),
       api.get(`/admin/${tab.value}`, { params: { status: 'all' } })
@@ -133,6 +172,18 @@ async function load() {
     showToast(errMessage(error))
   } finally {
     loading.value = false
+  }
+}
+
+// 管理员手动封禁 / 解封账号（防自封、防封管理员由后端兜底）
+async function banUser(u, ban) {
+  if (!window.confirm(`确定${ban ? '封禁' : '解封'}用户「${u.username}」吗？${ban ? '封禁后 TA 将无法再登录使用本站。' : ''}`)) return
+  try {
+    await api.patch(`/admin/users/${u.id}/ban`, { banned: ban })
+    showToast(ban ? '已封禁该用户' : '已解封该用户')
+    await load()
+  } catch (error) {
+    showToast(errMessage(error))
   }
 }
 

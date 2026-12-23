@@ -172,7 +172,10 @@
                   <div class="comment-item-head">
                     <strong>@{{ c.username }}</strong>
                     <small>{{ c.created_at }}</small>
-                    <button v-if="userStore.isAdmin" class="comment-del" type="button" @click="deleteComment(outfit, c)">删除</button>
+                    <template v-if="userStore.isAdmin">
+                      <button class="comment-del" type="button" @click="deleteComment(outfit, c)">删除</button>
+                      <button v-if="c.user_id" class="comment-ban" type="button" @click="banCommenter(c)">封禁TA</button>
+                    </template>
                   </div>
                   <p class="comment-text">{{ c.content }}</p>
                 </div>
@@ -418,6 +421,18 @@ async function deleteComment(outfit, comment) {
   }
 }
 
+// 管理员手动封禁评论用户（非系统自动评判；防自封/防封管理员由后端兜底）
+async function banCommenter(comment) {
+  if (!userStore.isAdmin || !comment.user_id) return
+  if (!window.confirm(`确定封禁用户「${comment.username}」吗？封禁后 TA 将无法再使用本站。`)) return
+  try {
+    await api.patch(`/admin/users/${comment.user_id}/ban`, { banned: true })
+    showToast('已封禁该用户')
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
+
 onMounted(async () => {
   await loadWardrobe()
   await loadFeed()
@@ -486,6 +501,8 @@ onMounted(async () => {
 .comment-item-head small { color: var(--muted); }
 .comment-item-head .comment-del { margin-left: auto; background: none; border: 1px solid var(--line-strong); color: var(--red); font-size: 11px; padding: 1px 8px; border-radius: 999px; cursor: pointer; }
 .comment-item-head .comment-del:hover { background: #fde7e5; }
+.comment-item-head .comment-ban { background: none; border: 1px solid #464d61; color: #464d61; font-size: 11px; padding: 1px 8px; border-radius: 999px; cursor: pointer; }
+.comment-item-head .comment-ban:hover { background: #eef0f4; }
 .comment-text { margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
 .comment-form { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
 .comment-form .textarea { min-height: 52px; font-size: 13px; }

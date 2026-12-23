@@ -13,14 +13,16 @@
 
     <div class="profile-card card panel">
       <div class="profile-head">
-        <div class="profile-avatar" :class="{ 'avatar-admin': userStore.isAdmin }" :title="userStore.isAdmin ? '管理员' : ''">
-          <!-- 管理员：只显示管理员 logo 图标（盾徽），不显示用户名首字母 -->
-          <svg v-if="userStore.isAdmin" class="admin-logo" viewBox="0 0 24 24" fill="none" role="img" aria-label="管理员">
-            <path d="M12 2 4 5v6c0 5 3.4 8.6 8 11 4.6-2.4 8-6 8-11V5l-8-3Z" fill="currentColor" opacity="0.18"/>
-            <path d="M12 2 4 5v6c0 5 3.4 8.6 8 11 4.6-2.4 8-6 8-11V5l-8-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-            <path d="m8.6 12 2.3 2.3 4.5-4.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <template v-else>{{ (userStore.user?.username || '我').slice(0, 1).toUpperCase() }}</template>
+        <div class="profile-avatar-cell">
+          <Avatar :user="userStore.user" :size="58" />
+          <!-- 管理员头像固定为 logo，不提供上传；普通用户可上传照片 -->
+          <button v-if="!userStore.isAdmin" class="avatar-edit" type="button" title="上传头像" @click="fileRef?.click()">
+            <svg viewBox="0 0 24 24" fill="none" width="14" height="14" aria-hidden="true">
+              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+          </button>
+          <input ref="fileRef" type="file" accept="image/png,image/jpeg,image/webp" hidden @change="onAvatarFile" />
         </div>
         <div class="profile-id">
           <h2>{{ userStore.user?.username }}</h2>
@@ -136,6 +138,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import api from '../api'
 import { useUserStore } from '../stores/user'
+import Avatar from '../components/Avatar.vue'
 import { showToast, errMessage, scenes, seasons } from '../utils'
 
 const userStore = useUserStore()
@@ -145,6 +148,50 @@ const newUsername = ref('')
 const bio = ref('')
 const bioSaved = ref(false)
 const showLookForm = ref(false)
+
+// ---------- 头像上传：canvas 压缩为 128px 正方 JPEG → base64 → 交给网关 ----------
+const fileRef = ref(null)
+
+function compressAvatar(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => {
+        const SIZE = 128
+        const side = Math.min(img.width, img.height)
+        const sx = (img.width - side) / 2
+        const sy = (img.height - side) / 2
+        const canvas = document.createElement('canvas')
+        canvas.width = SIZE
+        canvas.height = SIZE
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, SIZE, SIZE)
+        resolve(canvas.toDataURL('image/jpeg', 0.85))
+      }
+      img.onerror = () => reject(new Error('图片读取失败，请换一张试试'))
+      img.src = reader.result
+    }
+    reader.onerror = () => reject(new Error('文件读取失败，请换一张试试'))
+    reader.readAsDataURL(file)
+  })
+}
+
+async function onAvatarFile(e) {
+  const input = e.target
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file) return
+  if (!/^image\/(png|jpe?g|webp)$/.test(file.type)) return showToast('请选择图片文件（png / jpg / webp）')
+  try {
+    showToast('头像上传中…')
+    const dataUrl = await compressAvatar(file)
+    await userStore.updateProfile({ avatar: dataUrl })
+    showToast('头像已更新')
+  } catch (error) {
+    showToast(errMessage(error))
+  }
+}
 
 const bioKey = () => `hh_bio_${userStore.user?.id || userStore.user?.username || 'guest'}`
 function loadBio() {
@@ -249,9 +296,9 @@ onMounted(load)
 .chip { margin-left: 8px; }
 .profile-card { margin-bottom: 4px; }
 .profile-head { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
-.profile-avatar { width: 58px; height: 58px; border-radius: 50%; flex: none; display: grid; place-items: center; background: linear-gradient(145deg, #e8c491, #b3774b); color: #fffaf2; font-family: var(--serif); font-size: 26px; box-shadow: 0 6px 16px -8px rgba(122, 70, 44, 0.6); }
-.profile-avatar.avatar-admin { background: linear-gradient(145deg, #464d61, #22262f); color: #ffd479; }
-.profile-avatar .admin-logo { width: 30px; height: 30px; }
+.profile-avatar-cell { position: relative; flex: none; }
+.avatar-edit { position: absolute; right: -3px; bottom: -3px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--card); background: var(--accent); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.4); transition: background 0.15s; }
+.avatar-edit:hover { background: var(--accent-dark); }
 .profile-id h2 { margin: 0 0 3px; font-size: 19px; font-weight: 700; }
 .profile-id span { font-size: 12.5px; color: var(--muted); }
 .profile-bio { margin-bottom: 18px; }

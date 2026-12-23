@@ -352,20 +352,39 @@ async function myOverview(ctx: Ctx) {
 
 async function myProfile(ctx: Ctx) {
   const u = requireUser(ctx)
-  const { data } = await ctx.admin.from("users").select("id, username, role").eq("id", u).maybeSingle()
+  const { data } = await ctx.admin.from("users").select("id, username, role, avatar").eq("id", u).maybeSingle()
   if (!data) fail("资料不存在", 404)
   return data
 }
 
-async function setMyUsername(ctx: Ctx, body: any = {}) {
+async function updateMyProfile(ctx: Ctx, body: any = {}) {
   const u = requireUser(ctx)
-  const uname = String(body.username || "").trim()
-  if (!/^[\w\u4e00-\u9fa5]{2,16}$/.test(uname)) fail("用户名需为 2-16 位中文、字母、数字或下划线")
-  const { data: dup } = await ctx.admin.from("users").select("id").eq("username", uname).neq("id", u).maybeSingle()
-  if (dup) fail("这个用户名已经有人用了")
-  const { data: profile, error } = await ctx.admin.from("users").update({ username: uname }).eq("id", u).select().maybeSingle()
+  const { data: cur } = await ctx.admin.from("users").select("username, avatar").eq("id", u).maybeSingle()
+  if (!cur) fail("资料不存在", 404)
+  const patch: any = {}
+  // 用户名（可单独改；带正则 + 重名校验）
+  if (body.username !== undefined) {
+    const uname = String(body.username || "").trim()
+    if (!/^[\w\u4e00-\u9fa5]{2,16}$/.test(uname)) fail("用户名需为 2-16 位中文、字母、数字或下划线")
+    const { data: dup } = await ctx.admin.from("users").select("id").eq("username", uname).neq("id", u).maybeSingle()
+    if (dup) fail("这个用户名已经有人用了")
+    patch.username = uname
+  }
+  // 头像：仅普通用户可传照片（前端 canvas 压缩后的 data URL）；管理员头像固定为 logo，忽略 avatar
+  if (ctx.role !== "admin" && body.avatar !== undefined) {
+    const avatar = String(body.avatar || "").trim()
+    if (avatar) {
+      if (!/^data:image\/(png|jpe?g|webp);base64,/.test(avatar)) fail("头像需为图片文件")
+      if (avatar.length > 250000) fail("头像过大，请换一张小一点的图片")
+      patch.avatar = avatar
+    } else {
+      patch.avatar = null
+    }
+  }
+  if (!Object.keys(patch).length) return cur
+  const { data, error } = await ctx.admin.from("users").update(patch).eq("id", u).select().maybeSingle()
   if (error) fail("修改失败，请稍后再试")
-  return profile
+  return data
 }
 
 // ---------- 自由搭配 ----------
@@ -468,7 +487,7 @@ async function outfitComments(ctx: Ctx, id: any) {
   const { data: comments, error } = await ctx.admin
     .from("comments").select("*, u:users(username)").eq("outfit_id", id).eq("status", "approved").order("id", { ascending: false })
   if (error) fail("加载评论失败：" + error.message)
-  return { list: (comments || []).map((c: any) => ({ id: c.id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
+  return { list: (comments || []).map((c: any) => ({ id: c.id, user_id: c.user_id, username: c.u?.username || "", content: c.content, created_at: fmtDate(c.created_at) })) }
 }
 
 async function addOutfitComment(ctx: Ctx, id: any, body: any = {}) {
@@ -549,6 +568,28 @@ async function adminSetStatus(ctx: Ctx, type: string, id: any, body: any = {}) {
   return { message: "状态已更新" }
 }
 
+// ---------- 用户管理（管理员手动封禁/解封，非系统自动评判） ----------
+async function adminUsers(ctx: Ctx) {
+  requireAdmin(ctx)
+  const { data, error } = await ctx.admin
+    .from("users").select("id, username, role, banned, created_at")
+    .order("created_at", { ascending: false })
+  if (error) fail("加载用户失败：" + error.message)
+  return { list: (data || []).map((r: any) => ({ ...r, created_at: fmtDate(r.created_at) })) }
+}
+
+async function adminBanUser(ctx: Ctx, id: any, body: any = {}) {
+  requireAdmin(ctx)
+  const banned = !!body.banned
+  if (id === ctx.uid) fail("不能封禁自己", 400)
+  const { data: target } = await ctx.admin.from("users").select("role").eq("id", id).maybeSingle()
+  if (!target) fail("用户不存在", 404)
+  if (target.role === "admin") fail("不能封禁管理员账号", 400)
+  const { error } = await ctx.admin.from("users").update({ banned }).eq("id", id)
+  if (error) fail("操作失败：" + error.message)
+  return { message: banned ? "已封禁该用户" : "已解封该用户" }
+}
+
 // ---------- 路由分发 ----------
 async function dispatch(ctx: Ctx, method: string, path: string, params: any, body: any) {
   const clean = (path || "").replace(/^\//, "").replace(/\/$/, "")
@@ -567,6 +608,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
     if (clean === "me/profile") return myProfile(ctx)
     if (clean === "me/outfits") return myOutfits(ctx)
     if (clean === "admin/overview") return adminOverview(ctx)
+    if (clean === "admin/users") return adminUsers(ctx)
     if (clean === "admin/looks") return adminLooks(ctx, params)
     if (clean === "admin/items") return adminItems(ctx, params)
     if (clean === "admin/outfits") return adminOutfits(ctx, params)
@@ -598,7 +640,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
   }
 
   if (m === "PUT") {
-    if (clean === "me/profile") return setMyUsername(ctx, body)
+    if (clean === "me/profile") return updateMyProfile(ctx, body)
     if (seg[0] === "looks" && seg.length === 2) return updateLook(ctx, seg[1], body)
     if (seg[0] === "items" && seg.length === 2) return updateItem(ctx, seg[1], body)
     if (seg[0] === "outfits" && seg.length === 3 && seg[2] === "resubmit") return resubmitOutfit(ctx, seg[1])
@@ -606,6 +648,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
 
   if (m === "PATCH") {
     if (seg[0] === "admin" && seg.length === 4 && seg[3] === "status") return adminSetStatus(ctx, seg[1], seg[2], body)
+    if (seg[0] === "admin" && seg.length === 4 && seg[1] === "users" && seg[3] === "ban") return adminBanUser(ctx, seg[2], body)
   }
 
   if (m === "DELETE") {
@@ -672,8 +715,10 @@ Deno.serve(async (req: Request) => {
       const { data: userData } = await admin.auth.getUser(token)
       uid = userData?.user?.id || null
       if (uid) {
-        const { data: profile } = await admin.from("users").select("role").eq("id", uid).maybeSingle()
+        const { data: profile } = await admin.from("users").select("role, banned").eq("id", uid).maybeSingle()
         role = profile?.role || null
+        // 封号拦截：账号被管理员封禁后，任何带该身份的请求都直接拒绝（封号为人工操作，非系统自动评判）
+        if (profile?.banned) fail("账号已被封禁，如有疑问请联系管理员", 403)
       }
     }
 

@@ -12,6 +12,8 @@ create table if not exists public.users (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null unique,
   role text not null default 'user' check (role in ('user','admin')),
+  avatar text,
+  banned boolean not null default false,
   created_at timestamptz not null default now()
 );
 
@@ -201,6 +203,9 @@ drop policy if exists "users_select" on public.users;
 create policy "users_select" on public.users for select using (true);
 drop policy if exists "users_update_self" on public.users;
 create policy "users_update_self" on public.users for update using (auth.uid() = id);
+-- 管理员可更新任意用户（用于封禁/解封账号；封号本身是管理员手动操作，非系统自动评判）
+drop policy if exists "users_update_admin" on public.users;
+create policy "users_update_admin" on public.users for update using (is_admin()) with check (is_admin());
 
 -- looks
 drop policy if exists "looks_select" on public.looks;

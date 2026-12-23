@@ -45,14 +45,17 @@
           <RouterLink to="/items" @click="menuOpen = false">平价好物</RouterLink>
           <RouterLink to="/mix" @click="menuOpen = false">自由搭配</RouterLink>
           <RouterLink to="/creators" @click="menuOpen = false">B站灵感</RouterLink>
-          <RouterLink v-if="userStore.isLogin" to="/saved" @click="menuOpen = false">我的收藏</RouterLink>
-          <RouterLink v-if="userStore.isLogin" to="/profile" @click="menuOpen = false">个人中心</RouterLink>
+          <RouterLink v-if="userStore.isLogin && !userStore.isAdmin" to="/saved" @click="menuOpen = false">我的收藏</RouterLink>
+          <RouterLink v-if="userStore.isLogin && !userStore.isAdmin" to="/profile" @click="menuOpen = false">个人中心</RouterLink>
           <RouterLink v-if="userStore.isAdmin" to="/admin" @click="menuOpen = false">管理后台</RouterLink>
         </nav>
 
         <div class="header-actions">
           <template v-if="userStore.isLogin">
-            <span class="chip accent">{{ userStore.user?.username }}</span>
+            <div class="me" role="button" tabindex="0" :title="userStore.isAdmin ? '进入管理后台' : '个人中心'" @click="goMe">
+              <Avatar :user="userStore.user" :size="30" />
+              <span class="me-name">{{ userStore.user?.username }}</span>
+            </div>
             <button class="btn btn-ghost btn-sm" @click="userStore.logout(); menuOpen = false">退出</button>
           </template>
           <template v-else>
@@ -82,6 +85,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from './stores/user'
+import Avatar from './components/Avatar.vue'
 import { showToast } from './utils'
 
 const userStore = useUserStore()
@@ -89,6 +93,11 @@ const router = useRouter()
 const menuOpen = ref(false)
 const toast = ref('')
 let timer = null
+
+// 点击右上角「头像+名字」：普通用户进个人中心，管理员进管理后台
+function goMe() {
+  router.push(userStore.isAdmin ? '/admin' : '/profile')
+}
 
 function onToast(event) {
   toast.value = event.detail
@@ -117,4 +126,7 @@ onUnmounted(() => {
 <style scoped>
 .fade-enter-active, .fade-leave-active { transition: opacity 0.2s; }
 .fade-enter-from, .fade-leave-to { opacity: 0; }
+.me { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 3px 8px 3px 4px; border-radius: 999px; outline: none; transition: background 0.15s; }
+.me:hover, .me:focus { background: rgba(122, 70, 44, 0.08); }
+.me-name { font-size: 13px; font-weight: 600; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

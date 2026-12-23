@@ -30,8 +30,10 @@ export const useUserStore = defineStore('user', {
       // 用户资料改由后端网关返回，前端不再直连 users 表
       try {
         this.user = await api.get('/me/profile') || null
-      } catch {
+      } catch (error) {
         this.user = null
+        // 封号时后端返回 403「账号已被封禁…」，把提示浮出来（普通网络错误不弹，避免噪音）
+        if (error?.message && /封禁/.test(error.message)) showToast(error.message)
       }
     },
 
@@ -104,6 +106,13 @@ export const useUserStore = defineStore('user', {
       const profile = await api.put('/me/profile', { username })
       this.user = profile
       showToast('昵称改好啦')
+    },
+
+    // 通用资料更新（改头像等）；成功后同步本地 user，右上角头像随之刷新
+    async updateProfile(patch) {
+      const profile = await api.put('/me/profile', patch)
+      this.user = profile
+      return profile
     }
   }
 })
