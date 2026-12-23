@@ -16,8 +16,8 @@
       <button class="tab" :class="{ active: tab === 'outfits' }" @click="tab = 'outfits'; load()">
         自由搭配审核<span v-if="overview.pendingOutfits" class="badge">{{ overview.pendingOutfits }}</span>
       </button>
-      <button class="tab" :class="{ active: tab === 'looks' }" @click="tab = 'looks'; load()">搭配方案</button>
-      <button class="tab" :class="{ active: tab === 'items' }" @click="tab = 'items'; load()">平价好物</button>
+      <button class="tab" :class="{ active: tab === 'looks' }" @click="tab = 'looks'; load()">搭配方案<span v-if="overview.pendingLooks" class="badge">{{ overview.pendingLooks }}</span></button>
+      <button class="tab" :class="{ active: tab === 'items' }" @click="tab = 'items'; load()">平价好物<span v-if="overview.pendingItems" class="badge">{{ overview.pendingItems }}</span></button>
       <button class="tab" :class="{ active: tab === 'users' }" @click="tab = 'users'; load()">用户管理</button>
     </div>
 

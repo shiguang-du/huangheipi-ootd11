@@ -38,8 +38,9 @@ const password = ref('')
 
 async function submit() {
   try {
-    await userStore.login({ username: username.value, password: password.value })
-    router.push(route.query.redirect || '/')
+    // login 返回 false 表示会话已被撤销（如账号被封禁），此时不跳转，留在登录页
+    const ok = await userStore.login({ username: username.value, password: password.value })
+    if (ok) router.push(route.query.redirect || '/')
   } catch (error) {
     showToast(errMessage(error))
   }

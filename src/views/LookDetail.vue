@@ -20,6 +20,16 @@
           </p>
         </div>
 
+        <!-- 作者 / 管理员可见的审核状态提示（pending 未公开、rejected 已驳回） -->
+        <div v-if="canEdit && look.status === 'pending'" class="card panel review-hint pending">
+          <strong>⏳ 审核中</strong>
+          <p>这套方案正在等待管理员审核，通过后才会出现在「搭配方案」里供所有人查看。</p>
+        </div>
+        <div v-else-if="canEdit && look.status === 'rejected'" class="card panel review-hint rejected">
+          <strong>✕ 未通过</strong>
+          <p>这套方案未通过审核，目前仅自己可见；可编辑后重新等待审核，或联系管理员。</p>
+        </div>
+
         <div v-if="canEdit" class="card panel">
           <h2>编辑这套方案</h2>
           <div class="field"><label>标题</label><input v-model="editForm.title" class="input" /></div>
@@ -180,4 +190,10 @@ onMounted(load)
 
 <style scoped>
 .avoid { color: var(--muted); }
+.review-hint { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; }
+.review-hint p { margin: 6px 0 0; color: var(--muted); }
+.review-hint.pending { background: #fff6e6; border: 1px solid #f3d38b; }
+.review-hint.pending strong { color: #8a5a00; }
+.review-hint.rejected { background: #fdecec; border: 1px solid #f3b0ad; }
+.review-hint.rejected strong { color: #b3261e; }
 </style>

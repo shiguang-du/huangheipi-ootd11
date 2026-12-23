@@ -68,7 +68,14 @@ export const useUserStore = defineStore('user', {
         const { error } = await supabase.auth.signInWithPassword({ email: emailOf(payload.username), password: payload.password })
         if (error) throw new Error(this.normAuthError(error, '用户名或密码不对'))
         await this.loadProfile()
-        if (!this.user) throw new Error('登录成功但资料未就绪，请刷新重试')
+        // 资料取不到（典型：账号被管理员封禁，网关 403）→ 撤销会话、停在登录页。
+        // 封禁提示由 loadProfile 单独弹出，这里不再抛误导文案，直接返回 false 阻止跳转。
+        if (!this.user) {
+          await supabase.auth.signOut()
+          this.token = ''
+          this.user = null
+          return false
+        }
         showToast(`欢迎回来，${this.user.username}`)
         return true
       } finally {

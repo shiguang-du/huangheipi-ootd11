@@ -241,7 +241,7 @@ async function updateName() {
 async function submitLook() {
   try {
     await api.post('/looks', lookForm)
-    showToast('搭配发布成功！')
+    showToast('已提交审核，通过后将出现在搭配方案')
     showLookForm.value = false
     Object.assign(lookForm, { title: '', colors: '', outfit: '', reason: '', avoid: '' })
     await load()

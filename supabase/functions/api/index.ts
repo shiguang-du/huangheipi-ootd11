@@ -156,6 +156,8 @@ async function lookDetail(ctx: Ctx, id: any) {
   const { data, error } = await ctx.admin.from("looks").select("*, author:users(username)").eq("id", id).maybeSingle()
   if (error) fail("加载方案失败：" + error.message)
   if (!data) fail("方案不存在", 404)
+  // 未通过审核的方案（pending / rejected）对他人不可见，仅作者与管理员可访问
+  if (data.status !== "approved" && !isOwnerOrAdmin(ctx, data.author_id)) fail("方案不存在", 404)
   const fc = await favCounts(ctx, [Number(id)])
   const { data: comments, error: cErr } = await ctx.admin
     .from("comments").select("*, u:users(username)").eq("look_id", id).eq("status", "approved").order("id", { ascending: false })
@@ -180,12 +182,12 @@ async function createLook(ctx: Ctx, body: any = {}) {
     avoid: String(body.avoid || "").trim().slice(0, 1000),
     cover: String(body.cover || "gradient-1").trim().slice(0, 40),
     author_id: u,
-    status: "approved",
+    status: "pending",
   }
   for (const k of ["title", "scene", "season", "colors", "outfit", "reason", "avoid"]) if (!(row as any)[k]) fail(`请填写${k}`)
   const { data, error } = await ctx.admin.from("looks").insert(row).select().single()
   if (error) fail("发布失败：" + error.message)
-  return { id: data.id, status: "approved", message: "发布成功" }
+  return { id: data.id, status: "pending", message: "已提交审核，通过后将出现在搭配方案" }
 }
 
 async function updateLook(ctx: Ctx, id: any, body: any = {}) {
