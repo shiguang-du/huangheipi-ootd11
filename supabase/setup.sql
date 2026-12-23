@@ -149,7 +149,8 @@ create index if not exists idx_likes_target on public.likes(target_type, target_
 alter table public.likes enable row level security;
 
 -- 点赞（切换：每个用户最多一次，再次点击取消；用 definer 函数读写 likes 表）
-create or replace function public.like_outfit(target_id bigint) returns boolean
+-- 参数名用 p_target_id，避免与 public.likes.target_id 列名歧义
+create or replace function public.like_outfit(p_target_id bigint) returns boolean
 language plpgsql security definer
 as $$
 declare
@@ -157,16 +158,16 @@ declare
   v_liked boolean;
 begin
   if v_uid is null then raise exception '请先登录'; end if;
-  if not exists (select 1 from public.outfits where id = target_id and is_public = 1 and status = 'approved') then
+  if not exists (select 1 from public.outfits where id = p_target_id and is_public = 1 and status = 'approved') then
     raise exception '搭配不存在或未公开';
   end if;
-  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = target_id) then
-    delete from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = target_id;
-    update public.outfits set likes = greatest(0, likes - 1) where id = target_id;
+  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = p_target_id) then
+    delete from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = p_target_id;
+    update public.outfits set likes = greatest(0, likes - 1) where id = p_target_id;
     v_liked := false;
   else
-    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'outfit', target_id);
-    update public.outfits set likes = likes + 1 where id = target_id;
+    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'outfit', p_target_id);
+    update public.outfits set likes = likes + 1 where id = p_target_id;
     v_liked := true;
   end if;
   return v_liked;
@@ -174,7 +175,7 @@ end;
 $$;
 
 -- 点赞好物（同样去重切换）
-create or replace function public.like_item(target_id bigint) returns boolean
+create or replace function public.like_item(p_target_id bigint) returns boolean
 language plpgsql security definer
 as $$
 declare
@@ -182,16 +183,16 @@ declare
   v_liked boolean;
 begin
   if v_uid is null then raise exception '请先登录'; end if;
-  if not exists (select 1 from public.items where id = target_id and status = 'approved') then
+  if not exists (select 1 from public.items where id = p_target_id and status = 'approved') then
     raise exception '好物不存在或未通过审核';
   end if;
-  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'item' and target_id = target_id) then
-    delete from public.likes where user_id = v_uid and target_type = 'item' and target_id = target_id;
-    update public.items set likes = greatest(0, likes - 1) where id = target_id;
+  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'item' and target_id = p_target_id) then
+    delete from public.likes where user_id = v_uid and target_type = 'item' and target_id = p_target_id;
+    update public.items set likes = greatest(0, likes - 1) where id = p_target_id;
     v_liked := false;
   else
-    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'item', target_id);
-    update public.items set likes = likes + 1 where id = target_id;
+    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'item', p_target_id);
+    update public.items set likes = likes + 1 where id = p_target_id;
     v_liked := true;
   end if;
   return v_liked;

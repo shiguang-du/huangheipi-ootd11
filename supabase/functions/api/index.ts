@@ -478,14 +478,14 @@ async function resubmitOutfit(ctx: Ctx, id: any) {
 
 async function likeOutfit(ctx: Ctx, id: any) {
   requireUser(ctx)
-  const { data, error } = await ctx.admin.rpc("like_outfit", { target_id: Number(id) })
+  const { data, error } = await ctx.admin.rpc("like_outfit", { p_target_id: Number(id) })
   if (error) fail("点赞失败：" + error.message)
   return { liked: !!data, message: data ? "点赞成功" : "已取消点赞" }
 }
 
 async function likeItem(ctx: Ctx, id: any) {
   requireUser(ctx)
-  const { data, error } = await ctx.admin.rpc("like_item", { target_id: Number(id) })
+  const { data, error } = await ctx.admin.rpc("like_item", { p_target_id: Number(id) })
   if (error) fail("点赞失败：" + error.message)
   return { liked: !!data, message: data ? "点赞成功" : "已取消点赞" }
 }
