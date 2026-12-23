@@ -137,22 +137,74 @@ as $$
   select exists (select 1 from public.users where id = auth.uid() and role = 'admin');
 $$;
 
--- 点赞（任何登录用户可给公开搭配点赞；用函数绕过 RLS 限制"仅改 likes 列"）
-create or replace function public.like_outfit(target_id bigint) returns void
+-- 点赞去重表：每个用户对同一目标（自由搭配 / 好物）最多记一次赞，再次点击可取消
+create table if not exists public.likes (
+  user_id uuid not null references public.users(id) on delete cascade,
+  target_type text not null check (target_type in ('outfit', 'item')),
+  target_id bigint not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, target_type, target_id)
+);
+create index if not exists idx_likes_target on public.likes(target_type, target_id);
+alter table public.likes enable row level security;
+
+-- 点赞（切换：每个用户最多一次，再次点击取消；用 definer 函数读写 likes 表）
+create or replace function public.like_outfit(target_id bigint) returns boolean
 language plpgsql security definer
 as $$
+declare
+  v_uid uuid := auth.uid();
+  v_liked boolean;
 begin
-  update public.outfits set likes = likes + 1 where id = target_id and is_public = 1 and status = 'approved';
+  if v_uid is null then raise exception '请先登录'; end if;
+  if not exists (select 1 from public.outfits where id = target_id and is_public = 1 and status = 'approved') then
+    raise exception '搭配不存在或未公开';
+  end if;
+  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = target_id) then
+    delete from public.likes where user_id = v_uid and target_type = 'outfit' and target_id = target_id;
+    update public.outfits set likes = greatest(0, likes - 1) where id = target_id;
+    v_liked := false;
+  else
+    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'outfit', target_id);
+    update public.outfits set likes = likes + 1 where id = target_id;
+    v_liked := true;
+  end if;
+  return v_liked;
 end;
 $$;
 
--- 点赞好物（任何登录用户可给「已通过审核」的好物点赞；用函数绕过 RLS 限制"仅改 likes 列"）
-create or replace function public.like_item(target_id bigint) returns void
+-- 点赞好物（同样去重切换）
+create or replace function public.like_item(target_id bigint) returns boolean
 language plpgsql security definer
 as $$
+declare
+  v_uid uuid := auth.uid();
+  v_liked boolean;
 begin
-  update public.items set likes = likes + 1 where id = target_id and status = 'approved';
+  if v_uid is null then raise exception '请先登录'; end if;
+  if not exists (select 1 from public.items where id = target_id and status = 'approved') then
+    raise exception '好物不存在或未通过审核';
+  end if;
+  if exists (select 1 from public.likes where user_id = v_uid and target_type = 'item' and target_id = target_id) then
+    delete from public.likes where user_id = v_uid and target_type = 'item' and target_id = target_id;
+    update public.items set likes = greatest(0, likes - 1) where id = target_id;
+    v_liked := false;
+  else
+    insert into public.likes (user_id, target_type, target_id) values (v_uid, 'item', target_id);
+    update public.items set likes = likes + 1 where id = target_id;
+    v_liked := true;
+  end if;
+  return v_liked;
 end;
+$$;
+
+-- 当前用户已点赞的目标 id 列表
+create or replace function public.liked_ids(p_type text) returns bigint[]
+language sql security definer stable
+as $$
+  select coalesce(array_agg(target_id), '{}'::bigint[])
+  from public.likes
+  where user_id = auth.uid() and target_type = p_type;
 $$;
 
 -- 全局收藏数（favorites 表 RLS 仅本人可见，故用 definer 函数统计，供列表/详情展示）
@@ -272,6 +324,7 @@ grant update on public.users to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 grant execute on function public.like_outfit(bigint) to authenticated;
 grant execute on function public.like_item(bigint) to authenticated;
+grant execute on function public.liked_ids(text) to anon, authenticated;
 grant execute on function public.fav_counts(bigint[]) to anon, authenticated;
 
 -- ---------- 5. 社区种子数据（首次为空时写入） ----------

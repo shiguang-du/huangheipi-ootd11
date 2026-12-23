@@ -263,7 +263,9 @@ async function itemDetail(ctx: Ctx, id: any) {
   const { data, error } = await ctx.admin.from("items").select("*, author:users(username)").eq("id", id).maybeSingle()
   if (error) fail("加载好物失败：" + error.message)
   if (!data) fail("好物不存在", 404)
-  return { ...data, author_name: authorName(data), created_at: fmtDate(data.created_at) }
+  const { data: likedArr } = await ctx.admin.rpc("liked_ids", { p_type: "item" })
+  const likedSet = new Set((likedArr || []).map((x: any) => Number(x)))
+  return { ...data, author_name: authorName(data), liked_by_me: likedSet.has(Number(data.id)), created_at: fmtDate(data.created_at) }
 }
 
 async function createItem(ctx: Ctx, body: any = {}) {
@@ -411,7 +413,9 @@ async function outfitsList(ctx: Ctx, params: any = {}) {
   q = q.order("id", { ascending: false }).range((page - 1) * pageSize, (page - 1) * pageSize + pageSize - 1)
   const { data, count, error } = await q
   if (error) fail("加载搭配失败：" + error.message)
-  const list = (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", created_at: fmtDate(r.created_at) }))
+  const { data: likedArr } = await ctx.admin.rpc("liked_ids", { p_type: "outfit" })
+  const likedSet = new Set((likedArr || []).map((x: any) => Number(x)))
+  const list = (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", liked_by_me: likedSet.has(Number(r.id)), created_at: fmtDate(r.created_at) }))
   return { list, total: count || 0, page, pageSize }
 }
 
@@ -419,7 +423,9 @@ async function myOutfits(ctx: Ctx) {
   const u = requireUser(ctx)
   const { data, error } = await ctx.admin.from("outfits").select("*, author:users(username, avatar, role)").eq("user_id", u).order("id", { ascending: false })
   if (error) fail("加载搭配失败：" + error.message)
-  return { list: (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", created_at: fmtDate(r.created_at) })) }
+  const { data: likedArr } = await ctx.admin.rpc("liked_ids", { p_type: "outfit" })
+  const likedSet = new Set((likedArr || []).map((x: any) => Number(x)))
+  return { list: (data || []).map((r: any) => ({ ...r, author_name: r.author?.username || "社区精选", author_avatar: r.author?.avatar || "", author_role: r.author?.role || "", liked_by_me: likedSet.has(Number(r.id)), created_at: fmtDate(r.created_at) })) }
 }
 
 async function createOutfit(ctx: Ctx, body: any = {}) {
@@ -472,16 +478,16 @@ async function resubmitOutfit(ctx: Ctx, id: any) {
 
 async function likeOutfit(ctx: Ctx, id: any) {
   requireUser(ctx)
-  const { error } = await ctx.admin.rpc("like_outfit", { target_id: Number(id) })
+  const { data, error } = await ctx.admin.rpc("like_outfit", { target_id: Number(id) })
   if (error) fail("点赞失败：" + error.message)
-  return { message: "点赞成功" }
+  return { liked: !!data, message: data ? "点赞成功" : "已取消点赞" }
 }
 
 async function likeItem(ctx: Ctx, id: any) {
   requireUser(ctx)
-  const { error } = await ctx.admin.rpc("like_item", { target_id: Number(id) })
+  const { data, error } = await ctx.admin.rpc("like_item", { target_id: Number(id) })
   if (error) fail("点赞失败：" + error.message)
-  return { message: "点赞成功" }
+  return { liked: !!data, message: data ? "点赞成功" : "已取消点赞" }
 }
 
 // ---------- 自由搭配评论（无需审核，直接可见；管理员可另行删除） ----------

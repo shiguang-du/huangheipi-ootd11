@@ -157,7 +157,12 @@
 
         <!-- 互动栏 -->
         <div class="post-bar">
-          <button class="post-bar-btn" @click="likeOutfit(outfit.id)">♥ 点赞 {{ outfit.likes }}</button>
+          <button
+            class="post-bar-btn like-btn"
+            :class="{ liked: outfit.liked_by_me }"
+            :disabled="!!liking[outfit.id]"
+            @click="likeOutfit(outfit)"
+          >{{ outfit.liked_by_me ? '♥ 已赞' : '♡ 点赞' }} {{ outfit.likes }}</button>
           <button class="post-bar-btn" @click="applyOutfit(outfit)">套用这套</button>
           <button v-if="feedTab === 'mine' && outfit.status !== 'approved'" class="post-bar-btn" @click="resubmitOutfit(outfit.id)">重新提交</button>
           <button v-if="feedTab === 'mine'" class="post-bar-btn danger" @click="removeOutfit(outfit.id)">删除</button>
@@ -207,6 +212,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import api from '../api'
 import WardrobeIcon from '../components/WardrobeIcon.vue'
 import OutfitFigure from '../components/OutfitFigure.vue'
@@ -215,6 +221,8 @@ import { useUserStore } from '../stores/user'
 import { showToast, errMessage, scenes, seasons } from '../utils'
 
 const userStore = useUserStore()
+const route = useRoute()
+const router = useRouter()
 const wardrobe = ref([])
 const loading = ref(true)
 const saving = ref(false)
@@ -351,13 +359,25 @@ function applyOutfit(outfit) {
   showToast('已套用，可以继续改成你喜欢的')
 }
 
-async function likeOutfit(id) {
+// 点赞去重：后端按 (user_id, target_type, target_id) 保证每人每套最多一赞，
+// 再次点击为取消点赞；直接消费后端 { liked, message } 更新本地状态，不整体刷新列表。
+const liking = ref({})
+async function likeOutfit(outfit) {
+  if (!userStore.isLogin) {
+    showToast('先登录才能点赞哦')
+    return router.push({ name: 'login', query: { redirect: route.fullPath } })
+  }
+  if (liking.value[outfit.id]) return
+  liking.value[outfit.id] = true
   try {
-    await api.post(`/outfits/${id}/like`)
-    showToast('点赞成功')
-    await loadFeed()
+    const res = await api.post(`/outfits/${outfit.id}/like`)
+    outfit.liked_by_me = !!res.liked
+    outfit.likes = Math.max(0, (Number(outfit.likes) || 0) + (res.liked ? 1 : -1))
+    showToast(res.message || (res.liked ? '点赞成功' : '已取消点赞'))
   } catch (error) {
     showToast(errMessage(error))
+  } finally {
+    liking.value[outfit.id] = false
   }
 }
 
@@ -512,6 +532,8 @@ onMounted(async () => {
 .post-bar-btn { background: none; border: none; padding: 4px 2px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; cursor: pointer; }
 .post-bar-btn:hover { color: var(--accent-dark); }
 .post-bar-btn.danger { color: var(--red); }
+.post-bar-btn.like-btn.liked { color: #d6365c; }
+.post-bar-btn:disabled { opacity: 0.55; cursor: default; }
 .post-bar-count { margin-left: auto; font-size: 12px; color: var(--muted); }
 /* 评论区：浅底独立区块 */
 .comments { padding: 13px 18px 16px; background: var(--paper); border-top: 1px solid var(--line); }

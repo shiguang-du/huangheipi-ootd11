@@ -106,10 +106,11 @@ async function toggleLike() {
   if (liking.value) return
   liking.value = true
   try {
-    await api.post(`/items/${route.params.id}/like`)
-    liked.value = true
-    item.value.likes = (item.value.likes || 0) + 1
-    showToast('点赞成功')
+    // 后端去重切换：已赞→取消，未赞→点赞，返回 { liked, message }
+    const res = await api.post(`/items/${route.params.id}/like`)
+    liked.value = !!res.liked
+    item.value.likes = Math.max(0, (Number(item.value.likes) || 0) + (res.liked ? 1 : -1))
+    showToast(res.message || (res.liked ? '点赞成功' : '已取消点赞'))
   } catch (error) {
     showToast(errMessage(error))
   } finally {
@@ -122,6 +123,8 @@ async function load() {
   item.value = null
   try {
     item.value = await api.get(`/items/${route.params.id}`)
+    // 根据后端返回标记当前用户是否已赞，避免重复累加
+    liked.value = !!item.value.liked_by_me
   } catch (error) {
     showToast(errMessage(error))
   } finally {
