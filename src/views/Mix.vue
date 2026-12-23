@@ -173,12 +173,10 @@
                   <div class="comment-meta">
                     <span class="comment-name">{{ c.username }}</span>
                     <span class="comment-time">{{ c.created_at }}</span>
-                  </div>
-                  <p class="comment-body">{{ c.content }}</p>
-                  <div class="comment-actions">
                     <button v-if="canDeleteComment(c)" class="comment-act" type="button" @click="deleteComment(outfit, c)">删除</button>
                     <button v-if="userStore.isAdmin && c.user_id" class="comment-act ban" type="button" @click="banCommenter(c)">封禁TA</button>
                   </div>
+                  <p class="comment-body">{{ c.content }}</p>
                 </div>
               </div>
             </div>
@@ -505,13 +503,13 @@ onMounted(async () => {
 .comments-list { display: flex; flex-direction: column; gap: 12px; max-height: 260px; overflow-y: auto; padding-right: 2px; }
 .comment-row { display: flex; align-items: flex-start; gap: 9px; }
 .comment-main { flex: 1; min-width: 0; }
-.comment-meta { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.comment-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .comment-name { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
 .comment-time { font-size: 11px; color: var(--muted); }
 .comment-body { margin: 3px 0 0; font-size: 13px; line-height: 1.55; color: var(--ink); word-break: break-word; }
-.comment-actions { display: flex; gap: 8px; margin-top: 4px; }
-.comment-act { background: none; border: none; padding: 0; font-size: 11px; color: var(--muted); cursor: pointer; }
+.comment-act { margin-left: auto; background: none; border: none; padding: 0; font-size: 11px; color: var(--muted); cursor: pointer; }
 .comment-act:hover { color: var(--red); }
+.comment-act.ban { margin-left: 0; }
 .comment-act.ban:hover { color: #464d61; }
 .comment-compose { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 5px 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); }
 .comment-input { flex: 1; min-width: 0; border: none; background: transparent; outline: none; font-size: 12.5px; color: var(--ink); padding: 2px 4px; }
