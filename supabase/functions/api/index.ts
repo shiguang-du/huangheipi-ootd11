@@ -585,7 +585,7 @@ async function dispatch(ctx: Ctx, method: string, path: string, params: any, bod
   }
 
   if (m === "PATCH") {
-    if (seg[0] === "admin" && seg.length === 4 && seg[2] === "status") return adminSetStatus(ctx, seg[1], seg[3], body)
+    if (seg[0] === "admin" && seg.length === 4 && seg[3] === "status") return adminSetStatus(ctx, seg[1], seg[2], body)
   }
 
   if (m === "DELETE") {
